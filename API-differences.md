@@ -34,8 +34,7 @@ This way defines and applies a buff in one place:
 
 ```javascript
 func _on_attack(event: Event):
-    var example_buff = Buff.new()
-    example_buff.set_id("example_buff")
+    var example_buff = Buff.new("example_buff")
     var slow: Modifier = Modifier.new()
     slow.add_modification(Modification.Type.MOD_MOVE_SPEED, -0.01, -0.001)
     example_buff.set_modifier(slow)
@@ -49,7 +48,7 @@ in subclass script:
 class_name ExampleBuff
 extends Buff
 
-func _init():
+func _init().("example_buff"):
     var slow: Modifier = Modifier.new()
     slow.add_modification(Modification.Type.MOD_MOVE_SPEED, -0.01, -0.001)
     set_modifier(slow)
@@ -69,7 +68,25 @@ A good example of a reusable buff is splash attack because many different towers
 
 When a buff is applied to a unit, we need to know if the unit already has the "same" buff. Buff sameness is determined trivially in original API because BuffType instances are unique so when you call BuffType.apply() functions, sameness can be determined by trivial comparison.
 
-In godot API, buffs don't have global unique instances, so sameness is determined using id's. Call set_id() when creating the buff to set a unique id that doesn't conflict with any other buffs.
+In godot API, buffs don't have global unique instances, so sameness is determined using id's. Call set_id() when creating the buff to set a unique id that doesn't conflict with any other buffs. If the buff is a subclass of Buff, then id can be defined inside the buff script by passing id as argument to base class constructor.
+
+Subclass buff:
+```javascript
+class_name ExampleBuff
+extends Buff
+
+func _init().("example_id")
+    pass
+
+```
+
+Using Buff directly:
+```javascript
+func _on_attack()
+    var buff = Buff.new("example_id")
+    pass
+
+```
 
 # Events
 
