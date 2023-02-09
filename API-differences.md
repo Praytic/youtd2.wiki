@@ -3,7 +3,7 @@
 Buffs in original API are broken down into two types: BuffType and Buff.
 In godot API there is just Buff.
 
-In original API tower script buffs are created and applied like this:
+In original API buffs are defined and applied like this:
 
 ```javascript
 globals 
