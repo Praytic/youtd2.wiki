@@ -62,3 +62,5 @@ func _on_attack(event: Event):
     example_buff.apply_to_unit(event.caster, event.target, 5, 0, event.caster.getLevel(), false)
 ```
 
+
+# Events
