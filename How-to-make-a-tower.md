@@ -38,4 +38,4 @@ TODO: explain how to add sprite to scene
 4. Press again on individual triggers to see contents.
 
 Look at existing towers and how their scripts are implemented.
-Also see this page about API differences: 
+Read about API differences [here](https://github.com/Praytic/youtd-godot/wiki/API-differences).
