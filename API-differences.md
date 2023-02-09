@@ -70,7 +70,7 @@ When a buff is applied to a unit, we need to know if the unit already has the "s
 
 In godot API, buffs don't have global unique instances, so sameness is determined using id's. Call set_id() when creating the buff to set a unique id that doesn't conflict with any other buffs. If the buff is a subclass of Buff, then id can be defined inside the buff script by passing id as argument to base class constructor.
 
-Subclass buff:
+Using buff subclass:
 ```javascript
 class_name ExampleBuff
 extends Buff
