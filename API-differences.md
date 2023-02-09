@@ -69,7 +69,7 @@ A good example of a reusable buff is splash attack because many different towers
 
 When a buff is applied to a unit, we need to know if the unit already has the "same" buff. Buff sameness is determined trivially in original API because BuffType instances are unique so when you call BuffType.apply() functions, sameness can be determined by trivial comparison.
 
-In godot API, buffs don't have global unique instances, so sameness is determined using id's. By default, buffs that are defined as a subclass use the script name as the id. You can also define a custom id using Buff.set_id(). Custom id's are mandatory if you're defining a buff inside the tower script, without making a subclass.
+In godot API, buffs don't have global unique instances, so sameness is determined using id's. Call set_id() when creating the buff to set a unique id that doesn't conflict with any other buffs.
 
 # Events
 
