@@ -65,5 +65,11 @@ func _on_attack(event: Event):
 This style is useful when one buff is used by multiple towers. You can define it once and reuse in many towers, which reduces code duplication. In the above example, there's not much code in definition, but for some buffs the amount of code in the definition can be significant.
 A good example of a reusable buff is splash attack because many different towers use it.
 
+## Buff uniqueness
+
+When a buff is applied to a unit, we need to know if the unit already has the "same" buff. Buff sameness is determined trivially in original API because BuffType instances are unique so when you call BuffType.apply() functions, sameness can be determined by trivial comparison.
+
+In godot API, buffs don't have global unique instances, so sameness is determined using id's. By default, buffs that are defined as a subclass use the script name as the id. You can also define a custom id using Buff.set_id(). Custom id's are mandatory if you're defining a buff inside the tower script, without making a subclass.
+
 # Events
 
