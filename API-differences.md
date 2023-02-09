@@ -1,1 +1,42 @@
-test
+# Buffs
+
+Buffs in original API are broken down into two types: BuffType and Buff.
+In godot API there is just Buff.
+
+In original API tower script buffs are created and applied like this:
+
+```javascript
+globals 
+  //@export
+  BuffType example_buff
+endglobals
+//The init function
+private function init takes nothing returns nothing
+    local Modifier slow=Modifier.create() 
+  call slow.addModification(MOD_MOVESPEED,-0.01,-0.001) 
+  set example_buff=BuffType.create(0,0,false) // apply custom timed  
+  call example_buff.setBuffIcon('@@0@@')
+  call example_buff.setBuffModifier(slow) 
+  call example_buff.setStackingGroup("example_buff") 
+endfunction
+
+function onAttack takes Tower tower returns nothing
+    call example_buff.applyCustomTimed(tower,Event.getTarget(),tower.getLevel(),5)
+
+endfunction
+``` 
+
+BuffType variable is defined globally. The `init` function in tower script setups the BuffType. This function is called once. A modifier is created and attached to the BuffType. Buff icon is added. Stacking group is defined. Note that since BuffType instances are global, they are reused in different tower scripts. The buff is applied inside some event handler. For example, here the buff is applied when the tower attack event happens. An apply function is called. In this case it's `applyCustomTimed`. When the apply function is called, BuffType creates a Buff instance and applies it on the target.
+
+
+In godot API buffs are defined in a Buff subclass and applied in a similar way to original API:
+
+```javascript
+func _on_attack(event: Event):
+    var example_buff = Buff.new()
+    example_buff.set_id("example_buff")
+    var slow: Modifier = Modifier.new()
+    slow.add_modification(Modification.Type.MOD_MOVE_SPEED, -0.01, -0.001)
+    example_buff.set_modifier(slow)
+    example_buff.apply_to_unit(event.caster, event.target, 5, 0, event.caster.getLevel(), false)
+```
