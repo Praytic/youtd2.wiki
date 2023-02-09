@@ -29,7 +29,8 @@ endfunction
 BuffType variable is defined globally. The `init` function in tower script setups the BuffType. This function is called once. A modifier is created and attached to the BuffType. Buff icon is added. Stacking group is defined. Note that since BuffType instances are global, they are reused in different tower scripts. The buff is applied inside some event handler. For example, here the buff is applied when the tower attack event happens. An apply function is called. In this case it's `applyCustomTimed`. When the apply function is called, BuffType creates a Buff instance and applies it on the target.
 
 
-In godot API buffs can be defined like this:
+In godot API buffs can be defined and applied in multiple ways.
+This way defines and applies a buff in one place:
 
 ```javascript
 func _on_attack(event: Event):
@@ -38,12 +39,11 @@ func _on_attack(event: Event):
     var slow: Modifier = Modifier.new()
     slow.add_modification(Modification.Type.MOD_MOVE_SPEED, -0.01, -0.001)
     example_buff.set_modifier(slow)
+
     example_buff.apply_to_unit(event.caster, event.target, 5, 0, event.caster.getLevel(), false)
 ```
 
-Note that Buff is defined right before it's applied.
-
-If it's possible to reuse a buff in multiple towers, you can create a subclass of Buff and reuse it that way:
+You can also define a buff as a subclass of Buff:
 ```javascript
 in subclass script:
 class_name ExampleBuff
@@ -62,5 +62,7 @@ func _on_attack(event: Event):
     example_buff.apply_to_unit(event.caster, event.target, 5, 0, event.caster.getLevel(), false)
 ```
 
+This style is useful when one buff is used by multiple towers. You can define it once and reuse in many towers, which reduces code duplication. In the above example, there's not much code in definition, but for some buffs the amount of code in the definition can be significant.
+A good example of a reusable buff is splash attack because many different towers use it.
 
 # Events
