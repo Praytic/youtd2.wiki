@@ -29,7 +29,7 @@ endfunction
 BuffType variable is defined globally. The `init` function in tower script setups the BuffType. This function is called once. A modifier is created and attached to the BuffType. Buff icon is added. Stacking group is defined. Note that since BuffType instances are global, they are reused in different tower scripts. The buff is applied inside some event handler. For example, here the buff is applied when the tower attack event happens. An apply function is called. In this case it's `applyCustomTimed`. When the apply function is called, BuffType creates a Buff instance and applies it on the target.
 
 
-In godot API buffs can be define like this:
+In godot API buffs can be defined like this:
 
 ```javascript
 func _on_attack(event: Event):
