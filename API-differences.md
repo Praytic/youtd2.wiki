@@ -88,6 +88,22 @@ func _on_attack()
 
 ```
 
+## Applying buffs
+In original API there are two apply functions:
+1) `apply(Unit caster, Unit target, integer level)`
+2) `applyCustomTimed(Unit caster, Unit target, integer level, real time)`
+
+These two variations exist because BuffType constructor accepts a time argument and applyCustomTimed exists to override it.
+Here's BuffType constructor:
+`create(real timeBase, real timeLevelAdd, boolean friendly)`
+
+In godot API the BuffType constructor and apply are combined together:
+1) `apply_to_unit(caster: Unit, target: Unit, time: float, time_level_add: float, level: int, friendly: bool)`
+2) `apply_to_unit_permanent(caster: Unit, target: Unit, level: int, friendly: bool)`
+
+`apply_to_unit()` is equivalent to `BuffType.create()` and `applyCustomTimed()`.
+`apply_to_unit_permanent()` is a convenience function for permanent buffs. Not sure how permanent buffs are applied in original API.
+
 # Events
 
 
