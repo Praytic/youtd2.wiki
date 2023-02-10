@@ -169,9 +169,13 @@ Here's a list of differences:
 
 # Tower triggers
 
-Tower triggers are the same thing as events, but specifically for towers. For example, tower triggers are used to implement effects like "Tower has a chance to deal extra damage on each attack". When browsing https://interactive.youtd.best/towers/ you will see that "Triggers" section contains handler functions for triggers but no code is included to show how those handler functions are connected to triggers. It's probably the case that trigger functions for towers are defined in internal files and connected automatically.
+Tower triggers are the same thing as events, but specifically for towers. See the "triggers" section here: https://interactive.youtd.best/towers/. To translate a trigger into godot API you need to determine the following:
+1) Event type
+2) Event chance, defined above trigger function like this: "ONDAMAGE_chance: 1.0"
+3) Event chance level add, defined above trigger function like this: "ONDAMAGE_chanceLevelAdd: 0.0"
+4) Code for the handler function
 
-To translate trigger functions to godot API's you will need to create a buff, add an event handler and apply it permanently to the tower like this:
+Then inside your tower script you need to define a buff with an event handler and apply it permanently to the tower like this:
 
 ```javascript
 func _ready():
@@ -187,7 +191,5 @@ func _example_damage_event_handler(event: Event):
 #   Code for event handler here
     ...
 ```
-
-Note the youtd website contains values for "event chance" and "chance level add". They are located above the definition for a trigger function, for example like this: "ONDAMAGE_chance: 1.0 ONDAMAGE_chanceLevelAdd: 0.0".
 
 # Auras
