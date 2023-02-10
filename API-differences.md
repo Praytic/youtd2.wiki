@@ -170,7 +170,7 @@ Here's a list of differences:
 # Tower triggers
 
 Tower triggers are the same thing as events, but specifically for towers. See the "triggers" section here: https://interactive.youtd.best/towers/. To translate a trigger into godot API you need to determine the following:
-1) Event type
+1) Event type, defined as the title like this: "On Damage", "On Kill", etc.
 2) Event chance, defined above trigger function like this: "ONDAMAGE_chance: 1.0"
 3) Event chance level add, defined above trigger function like this: "ONDAMAGE_chanceLevelAdd: 0.0"
 4) Code for the handler function
