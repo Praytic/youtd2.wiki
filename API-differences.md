@@ -45,6 +45,7 @@ Godot API:
 ```javascript
     var example_modifier: Modifier = Modifier.new()
     example_modifier.add_modification(Modificatio# Modifier
+```
 
 ## Define a modifier
 
