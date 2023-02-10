@@ -10,14 +10,14 @@ globals
   //@export
   BuffType example_buff
 endglobals
-//The init function
+
 private function init takes nothing returns nothing
     local Modifier slow=Modifier.create() 
-  call slow.addModification(MOD_MOVESPEED,-0.01,-0.001) 
-  set example_buff=BuffType.create(0,0,false) // apply custom timed  
-  call example_buff.setBuffIcon('@@0@@')
-  call example_buff.setBuffModifier(slow) 
-  call example_buff.setStackingGroup("example_buff") 
+    call slow.addModification(MOD_MOVESPEED,-0.01,-0.001) 
+    set example_buff=BuffType.create(0,0,false) // apply custom timed  
+    call example_buff.setBuffIcon('@@0@@')
+    call example_buff.setBuffModifier(slow) 
+    call example_buff.setStackingGroup("example_buff") 
 endfunction
 
 function onAttack takes Tower tower returns nothing
@@ -39,7 +39,9 @@ func _on_attack(event: Event):
     slow.add_modification(Modification.Type.MOD_MOVE_SPEED, -0.01, -0.001)
     example_buff.set_modifier(slow)
 
-    example_buff.apply_to_unit(event.caster, event.target, 5, 0, event.caster.getLevel(), false)
+    var tower = self
+
+    example_buff.apply_to_unit(self, event.get_target(), 5, 0, self.getLevel(), false)
 ```
 
 You can also define a buff as a subclass of Buff:
@@ -58,7 +60,7 @@ in handler function:
 
 func _on_attack(event: Event):
     var example_buff = ExampleBuff.new()
-    example_buff.apply_to_unit(event.caster, event.target, 5, 0, event.caster.getLevel(), false)
+    example_buff.apply_to_unit(self, event.get_target(), 5, 0, self.getLevel(), false)
 ```
 
 This style is useful when one buff is used by multiple towers. You can define it once and reuse in many towers, which reduces code duplication. In the above example, there's not much code in definition, but for some buffs the amount of code in the definition can be significant.
@@ -144,12 +146,12 @@ extends Tower
 
 
 func example_event_handler(event: Event):
-    if event.is_main_target:
+    if event.is_main_target():
         var buff: Buff = event.get_buff()
         var caster: Unit = buff.get_caster()
-        var buffed_unit = buff.getBuffedUnit()
+        var buffed_unit = buff.get_buffed_unit()
 
-        caster.do_spell_damage(buffed_unit, 100, caster.calc_spell_crit_no_bonus(), 0.0)
+        caster.do_spell_damage(buffed_unit, 100, self.calc_spell_crit_no_bonus(), 0.0)
 
 
 func _ready():
