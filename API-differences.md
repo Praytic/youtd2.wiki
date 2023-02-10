@@ -108,10 +108,41 @@ endfunction
 
 Godot API:
 ```javascript
-func on_level_up():
+func on_level_up(event: Event):
     // code for event handler here
 
 func _ready():
     var example_buff: Buff = Buff.new("example_buff")
     example_buff.add_event_handler(Buff.EventType.LEVEL_UP, self, "on_level_up")
+```
+
+## Add an event handler with chance
+
+Original API:
+```javascript
+globals 
+  //@export
+  BuffType example_buff
+endglobals
+
+function onDamage takes Buff b returns nothing
+    // code for event handler here
+endfunction 
+
+private function init takes nothing returns nothing
+    set exampleBuff = BuffType.create(0.0, 0.0, false)
+    call exampleBuff.addEventOnDamage(EventHandler.onDamage, 0.5, 0.01)
+endfunction
+```
+
+Godot API doesn't have an equivalent function but you can achieve the same effect by adding an if statement with `calc_chance()` to the event handler. You'll find that many original tower scripts do it this way:
+```javascript
+func on_damage(event: Event):
+    if !calc_chance(0.5 + get_level() * 0.01):
+        return
+    // code for event handler here
+
+func _ready():
+    var example_buff: Buff = Buff.new("example_buff")
+    example_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
 ```
