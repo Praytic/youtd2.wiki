@@ -1,3 +1,7 @@
+# Introduction
+
+The following steps describe how to make a tower based on an existing tower from the original game. You may also use these steps to create a new custom tower.
+
 # Define tower properties
 
 1. See tower properties on this website: https://interactive.youtd.best/towers/
