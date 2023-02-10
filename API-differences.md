@@ -194,4 +194,11 @@ func _example_damage_event_handler(event: Event):
     ...
 ```
 
+## Periodic events
+
+## Unit in range events
+
 # Auras
+
+# Tower tiers
+[Explain how to implement all tiers in one script and define different values for tiers in one place]
