@@ -97,7 +97,7 @@ func on_attack(event: Event):
     example_buff.apply_to_unit(self, event.get_target(), 10, 0, get_level(), false)
 ```
 
-## Define a buff to unit permanently
+## Define a buff and apply to unit permanently
 
 Original API:
 ```javascript
