@@ -46,80 +46,41 @@ Godot API:
     var example_buff: Buff = Buff.new("example_buff")
 ```
 
-## Define a buff and apply to unit
+## Apply buff to unit
 
 Original API:
 ```javascript
-globals 
-  //@export
-  BuffType example_buff
-endglobals
-
-private function init takes nothing returns nothing
-    set example_buff = BuffType.create(10.0, 0.1, false)
-endfunction
-
-function onAttack takes Tower tower returns nothing
     call example_buff.apply(tower, Event.getTarget(), tower.getLevel())
-endfunction
 ```
 
 Godot API:
 ```javascript
-func on_attack(event: Event):
-    var example_buff: Buff = Buff.new("example_buff")
     example_buff.apply_to_unit(self, event.get_target(), get_level(), 10.0, 0.1, false)
 ```
 
-## Define a buff and apply to unit with custom time
+## Apply to unit with custom time
 
 Original API:
 ```javascript
-globals 
-  //@export
-  BuffType example_buff
-endglobals
-
-private function init takes nothing returns nothing
-    set example_buff = BuffType.create(0, 0, false)
-endfunction
-
-function onAttack takes Tower tower returns nothing
     call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 10)
-endfunction
 ```
 
 Godot API:
 ```javascript
-func on_attack(event: Event):
-    var example_buff: Buff = Buff.new("example_buff")
     example_buff.apply_to_unit(self, event.get_target(), get_level(), 10, 0, false)
 ```
 
-## Define a buff and apply to unit permanently
+## Apply to unit permanently
 
 Original API:
 ```javascript
-globals 
-  //@export
-  BuffType example_buff
-endglobals
-
-private function init takes nothing returns nothing
-    set example_buff = BuffType.create(-1, 0, false)
-endfunction
-
-function onAttack takes Tower tower returns nothing
-    call example_buff.apply(tower, Event.getTarget(), tower.getLevel())
-endfunction
+    call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), -1)
 ```
 
 Godot API:
 ```javascript
-func on_attack(event: Event):
-    var example_buff: Buff = Buff.new("example_buff")
     example_buff.apply_to_unit(self, event.get_target(), -1, 0, get_level(), false)
-
+    OR
     example_buff.apply_to_unit_permanent(self, event.get_target(), get_level(), false)
 
 ```
