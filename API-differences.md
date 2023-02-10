@@ -26,6 +26,8 @@ Original API:
 Godot API:
 ```javascript
     example_buff.set_modifier(example_modifier)
+
+    example_buff.set_buff_modifier(example_modifier)
 ```
 
 # Buffs
