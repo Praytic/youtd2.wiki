@@ -34,53 +34,6 @@ Godot API:
 
 # Buff
 
-Original API:
-```javascript
-    local Modifier example_modifier = Modifier.create() 
-    call example_modifier.addModification(MOD_DMG_TO_MASS, 0.10, 0.01)
-    call example_modifier.addModification(MOD_DMG_TO_BOSS, 0.20, 0.02)
-```
-
-Godot API:
-```javascript
-    var example_modifier: Modifier = Modifier.new()
-    example_modifier.add_modification(Modificatio# Modifier
-```
-
-## Define a modifier
-
-Original API:
-```javascript
-    local Modifier example_modifier = Modifier.create() 
-    call example_modifier.addModification(MOD_DMG_TO_MASS, 0.10, 0.01)
-    call example_modifier.addModification(MOD_DMG_TO_BOSS, 0.20, 0.02)
-```
-
-Godot API:
-```javascript
-    var example_modifier: Modifier = Modifier.new()
-    example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.10, 0.01)
-    example_modifier.add_modification(Modification.Type.MOD_DMG_TO_BOSS, 0.20, 0.02)
-```
-
-# Set modifier for buff
-
-Original API:
-```javascript
-    call example_buff.setModifier(example_modifier)
-
-    call example_buff.setBuffModifier(example_modifier)
-```
-
-Godot API:
-```javascript
-    example_buff.set_modifier(example_modifier)
-
-    example_buff.set_buff_modifier(example_modifier)
-```
-
-# Buff
-
 
 ## Define a buff
 
