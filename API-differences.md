@@ -146,3 +146,27 @@ func _ready():
     var example_buff: Buff = Buff.new("example_buff")
     example_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
 ```
+
+## Add a periodic event handler
+
+Original API:
+```javascript
+    call exampleBuff.addPeriodicEvent(EventHandler.periodicHandler, 3.0)
+```
+
+Godot API:
+```javascript
+    example_buff.add_event_handler_periodic(self, "periodic_handler", 3.0)
+```
+
+## Add "unit comes in range" event handler
+
+Original API:
+```javascript
+    call exampleBuff.addEventOnUnitComesInRange(EventHandler.rangeHandler, 300.0, TARGET_TYPE_RACE_UNDEAD)
+```
+
+Godot API:
+```javascript
+    example_buff.add_event_handler_unit_comes_in_range(self, "range_handler", 300.0, Buff.TargetType.RACE_UNDEAD)
+```
