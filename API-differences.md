@@ -121,10 +121,6 @@ func on_attack(event: Event):
     var example_buff: Buff = Buff.new("example_buff")
     example_buff.apply_to_unit(self, event.get_target(), -1, 0, get_level(), false)
 
-OR
-
-func on_attack(event: Event):
-    var example_buff: Buff = Buff.new("example_buff")
     example_buff.apply_to_unit_permanent(self, event.get_target(), get_level(), false)
 
 ```
