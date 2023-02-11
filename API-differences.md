@@ -16,7 +16,21 @@ Godot API:
     example_modifier.add_modification(Modification.Type.MOD_DMG_TO_BOSS, 0.20, 0.02)
 ```
 
-# Set modifier for buff
+# Buffs
+
+## Define a buff
+
+Original API:
+```javascript
+    set example_buff = BuffType.create(10.0, 0.1, false)
+```
+
+Godot API:
+```javascript
+    var example_buff: Buff = Buff.new("example_buff")
+```
+
+## Set modifier for buff
 
 Original API:
 ```javascript
@@ -30,20 +44,6 @@ Godot API:
     example_buff.set_modifier(example_modifier)
 
     example_buff.set_buff_modifier(example_modifier)
-```
-
-# Buffs
-
-## Define a buff
-
-Original API:
-```javascript
-    set example_buff = BuffType.create(10.0, 0.1, false)
-```
-
-Godot API:
-```javascript
-    var example_buff: Buff = Buff.new("example_buff")
 ```
 
 ## Apply buff to unit
