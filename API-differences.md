@@ -85,6 +85,37 @@ Godot API:
 
 ```
 
+## Define buff and apply it to unit
+
+Original API:
+```javascript
+globals 
+    //@export
+    BuffType example_buff
+endglobals
+
+private function init takes nothing returns nothing
+    local Modifier example_modifier = Modifier.create() 
+    call example_modifier.addModification(MOD_MOVESPEED, -0.1, -0.01) 
+    set example_buff = BuffType.create(0, 0, false)
+    call example_buff.setModifier(example_modifier) 
+endfunction
+
+function onAttack takes Tower tower returns nothing
+    call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 5)
+```
+
+Godot API:
+```javascript
+func on_attack(event: Event):
+    var example_modifier: Modifier = Modifier.new()
+    example_modifier.add_modification(MOD_MOVESPEED, -0.1, -0.01)
+    var example_buff: Buff = Buff.new("example_buff")
+    example_buff.set_modifier(example_modifier)
+
+    example_buff.apply_to_unit(self, event.get_target(), 5, 0, get_level(), false)
+```
+
 # Events
 
 ## Add an event handler
