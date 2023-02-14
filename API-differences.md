@@ -201,3 +201,23 @@ Godot API:
 ```javascript
     example_buff.add_event_handler_unit_comes_in_range(self, "range_handler", 300.0, Buff.TargetType.RACE_UNDEAD)
 ```
+
+# Strange values passed to `level` argument of apply() f-n
+
+Sometimes in original tower scripts you will see code like this:
+
+```javascript
+call velex_slow.applyCustomTimed(tower,Event.getTarget(),R2I(0.24*1000),5)
+```
+`R2I(0.24*1000)` is passed as level argument to the apply() f-n. Why? Shouldn't you pass tower's level there? The answer is that in the same code you will see that buff's modifier was defined like this:
+
+```javascript
+call slow.addModification(MOD_MOVESPEED,0,-0.001)
+...
+velex_slow.setBuffModifier...
+```
+
+`setBuffModifier` means that modifier scales with buff's power level, the argument pass to apply() f-n. This means that modifier's value will be modifier by this level.
+Coming back to `R2I(0.24*1000)`, the answer is that this value is passed because we want modifier to have value of `-0.001 * 0.24 * 1000 = -0.24` AND we also want the power level to be 240. In original API modifier was defined once, so it wasn't possible to define values for different tiers, so they had to be modified in such roundabout way. We want power level to be 240 instead of tower's level because we don't want to scale this modifier by tower level.
+
+In conclusion, for such cases you can define modifier's value completely (so just -0.24, not -0.001) and we can pass tower's `tier` as power level to apply f-n().
