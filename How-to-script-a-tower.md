@@ -404,4 +404,6 @@ func on_damage(event: Event):
         tower.kill_instantly(creep)
 ```
 
+(Note that code for adding on_damage() event handler was omitted for clarity)
+
 You put the value that is different for each tier into a Dictionary and then get that value by when you need it in the script. Each tower tier will use this script but return different value for `get_tier()` call so it will access different values from `_tier_stats_map`. This can be done for more than one value and for different types of values: integers, strings.
