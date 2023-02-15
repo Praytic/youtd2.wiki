@@ -315,7 +315,7 @@ func _on_attack(event: Event):
 
 # How to use a single script for all tiers of a tower family
 
-Towers in the same family are arranged into tiers and each tier differs from others by value of it's effects. For example, if a towers in a family have a chance to kill target instantly, then tier 2 will have a higher chance than tier 1. The logic of the script is the same for all towers. In original scripts, each tier had it's own script so code was duplicated with only the numerical values changing.
+Towers in the same family are arranged into tiers and each tier differs from others by value of it's effects. For example, if towers in a family have a chance to kill a target instantly, then tier 2 will have a higher chance than tier 1. The logic of the script is the same for all towers. In original scripts, each tier had it's own script so code was duplicated with only the numerical values changing.
 
 Here's are example scripts for tier 1 and tier 2 towers:
 
