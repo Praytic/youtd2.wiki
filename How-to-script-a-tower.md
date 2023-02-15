@@ -286,29 +286,29 @@ For example, here's the script for Haunted Rubble translated to godot API:
 
 ```javascript
 func _ready():
-	var atrophy_trigger: Buff = Buff.new("atrophy_trigger")
-	atrophy_trigger.add_event_handler(Buff.EventType.ATTACK, self, "_on_attack")
-	atrophy_trigger.apply_to_unit_permanent(self, self, 0, false)
+    var atrophy_trigger: Buff = Buff.new("atrophy_trigger")
+    atrophy_trigger.add_event_handler(Buff.EventType.ATTACK, self, "_on_attack")
+    atrophy_trigger.apply_to_unit_permanent(self, self, 0, false)
 
 
 func _on_attack(event: Event):
-	var tower: Unit = self
-	var mob: Unit = event.get_target()
-	var size: int = mob.get_size()
-	var calc: bool
+    var tower: Unit = self
+    var mob: Unit = event.get_target()
+    var size: int = mob.get_size()
+    var calc: bool
 
-	if size == Mob.Size.BOSS: 
+    if size == Mob.Size.BOSS: 
         calc = tower.calc_chance((0.15 + tower.get_level() * 0.0015) * 2 / 3)
     else:
         calc = tower.calc_chance(0.15 + tower.get_level() * 0.0015)
 
-	if calc == true:
-		var atrophy: Buff = Buff.new("velex_slow")
-		var slow: Modifier = Modifier.new()
-		slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
-		atrophy.set_buff_icon("@@0@@")
-		atrophy.set_buff_modifier(slow)
-		atrophy.set_stacking_group("velex_slow1")
+    if calc == true:
+        var atrophy: Buff = Buff.new("velex_slow")
+        var slow: Modifier = Modifier.new()
+        slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
+        atrophy.set_buff_icon("@@0@@")
+        atrophy.set_buff_modifier(slow)
+        atrophy.set_stacking_group("velex_slow1")
 
-		atrophy.apply_to_unit(tower, mob, int(0.15 * 1000), 5.0, 0.0, false)
+        atrophy.apply_to_unit(tower, mob, int(0.15 * 1000), 5.0, 0.0, false)
 ```
