@@ -406,4 +406,4 @@ func on_damage(event: Event):
 
 (Note that code for adding on_damage() event handler was omitted for clarity)
 
-You put the value that is different for each tier into a Dictionary. Each tower tier will use this script but return different value for `get_tier()` call so it will access different values from `_tier_stats_map`.
+You put the value that is different for each tier into a Dictionary. Each tower tier will use the same script but because the `tier` is different, each tier will get it's own value from the Dictionary.
