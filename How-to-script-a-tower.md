@@ -312,3 +312,96 @@ func _on_attack(event: Event):
 
         atrophy.apply_to_unit(tower, mob, int(0.15 * 1000), 5.0, 0.0, false)
 ```
+
+# How to use a single script for all tiers of a tower family
+
+Towers in the same family are arranged into tiers and each tier differs from others by value of it's effects. For example, if a towers in a family have a chance to kill target instantly, then tier 2 will have a higher chance than tier 1. The logic of the script is the same for all towers. In original scripts, each tier had it's own script so code was duplicated with only the numerical values changing.
+
+Here's are example scripts for tier 1 and tier 2 towers:
+
+```javascript
+
+function onDamage takes Tower tower returns nothing
+    local Unit creep = Event.getTarget() 
+    local boolean calc
+
+    set calc=tower.calcChance(0.10)
+
+    if(calc==true) then
+        call tower.killInstantly(creep)
+    endif
+endfunction
+
+```
+
+```javascript
+
+function onDamage takes Tower tower returns nothing
+    local Unit creep = Event.getTarget() 
+    local boolean calc
+
+    set calc=tower.calcChance(0.20)
+
+    if(calc==true) then
+        call tower.killInstantly(creep)
+    endif
+endfunction
+
+```
+
+There are no changes between these two scripts except for `calcChance(0.10)` changing into `calcChance(0.20)`. And this way scripts would be repeated for other tiers.
+
+Here are the above scripts translated into godot API:
+
+```javascript
+func on_damage(event: Event):
+    var tower = self
+    var creep: Unit = event.get_target()
+    local boolean calc
+
+    var calc: bool = tower.calc_chance(0.1)
+
+    if calc == true:
+        tower.kill_instantly(creep)
+```
+
+```javascript
+func on_damage(event: Event):
+    var tower = self
+    var creep: Unit = event.get_target()
+    local boolean calc
+
+    var calc: bool = tower.calc_chance(0.2)
+
+    if calc == true:
+        tower.kill_instantly(creep)
+```
+
+And here is the reworked script that can be used by all tiers of the tower family:
+
+```javascript
+
+const _tier_stats_map: Dictionary = {
+	1: {instant_kill_chance = 0.10},
+	2: {instant_kill_chance = 0.20},
+	3: {instant_kill_chance = 0.30},
+	4: {instant_kill_chance = 0.40},
+	5: {instant_kill_chance = 0.50},
+}
+
+func on_damage(event: Event):
+    var tower = self
+
+    var tier = tower.get_tier()
+    var stats = _tier_stats_map[tier]
+
+    var creep: Unit = event.get_target()
+    local boolean calc
+
+    var calc: bool = tower.calc_chance(stats.instant_kill_chance)
+
+    if calc == true:
+        tower.kill_instantly(creep)
+```
+
+You put the value that is different for each tier into a Dictionary and then get that value by when you need it in the script. Each tower tier will use this script but return different value for `get_tier()` call so it will access different values from `_tier_stats_map`. This can be done for more than one value and for different types of values: integers, strings.
