@@ -4,6 +4,8 @@
 
 Original API:
 ```javascript
+    method addModification takes integer modId, real baseValue, real levelAdd returns nothing
+
     local Modifier example_modifier = Modifier.create() 
     call example_modifier.addModification(MOD_DMG_TO_MASS, 0.10, 0.01)
     call example_modifier.addModification(MOD_DMG_TO_BOSS, 0.20, 0.02)
@@ -11,6 +13,8 @@ Original API:
 
 Godot API:
 ```javascript
+    func add_modification(modification_type: int, value_base: float, level_add: float)
+
     var example_modifier: Modifier = Modifier.new()
     example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.10, 0.01)
     example_modifier.add_modification(Modification.Type.MOD_DMG_TO_BOSS, 0.20, 0.02)
@@ -22,11 +26,15 @@ Godot API:
 
 Original API:
 ```javascript
+    static method create takes real timeBase, real timeLevelAdd, boolean friendly returns BuffType
+
     set example_buff = BuffType.create(10.0, 0.1, false)
 ```
 
 Godot API:
 ```javascript
+    func _init(id: String)
+
     var example_buff: Buff = Buff.new("example_buff")
 ```
 
@@ -34,15 +42,19 @@ Godot API:
 
 Original API:
 ```javascript
-    call example_buff.setModifier(example_modifier)
+    method setModifier takes Modifier mod returns nothing
+    method setBuffModifier takes Modifier mod returns nothing
 
+    call example_buff.setModifier(example_modifier)
     call example_buff.setBuffModifier(example_modifier)
 ```
 
 Godot API:
 ```javascript
-    example_buff.set_modifier(example_modifier)
+    func set_modifier(modifier: Modifier)
+    func set_buff_modifier(modifier: Modifier)
 
+    example_buff.set_modifier(example_modifier)
     example_buff.set_buff_modifier(example_modifier)
 ```
 
@@ -50,11 +62,15 @@ Godot API:
 
 Original API:
 ```javascript
+    method apply takes Unit caster, Unit target, integer level returns Buff
+
     call example_buff.apply(tower, Event.getTarget(), tower.getLevel())
 ```
 
 Godot API:
 ```javascript
+    func apply_to_unit(caster: Unit, target: Unit, level: int, time_base: float, time_level_add: float, friendly: bool)
+
     example_buff.apply_to_unit(self, event.get_target(), get_level(), 10.0, 0.1, false)
 ```
 
@@ -62,11 +78,15 @@ Godot API:
 
 Original API:
 ```javascript
+    method applyCustomTimed takes Unit caster, Unit target, integer level, real time returns Buff
+
     call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 10)
 ```
 
 Godot API:
 ```javascript
+    func apply_to_unit(caster: Unit, target: Unit, level: int, time_base: float, time_level_add: float, friendly: bool)
+
     example_buff.apply_to_unit(self, event.get_target(), get_level(), 10, 0, false)
 ```
 
@@ -74,11 +94,15 @@ Godot API:
 
 Original API:
 ```javascript
+    (same signature for applyCustomTimed)
+
     call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), -1)
 ```
 
 Godot API:
 ```javascript
+    func apply_to_unit_permanent(caster: Unit, target: Unit, level: int, friendly: bool)
+
     example_buff.apply_to_unit(self, event.get_target(), -1, 0, get_level(), false)
     OR
     example_buff.apply_to_unit_permanent(self, event.get_target(), get_level(), false)
