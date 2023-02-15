@@ -226,22 +226,89 @@ Godot API:
     example_buff.add_event_handler_unit_comes_in_range(self, "range_handler", 300.0, Buff.TargetType.RACE_UNDEAD)
 ```
 
-# Strange values passed to `level` argument of apply() f-n
+# Buff power level pecularities
 
-Sometimes in original tower scripts you will see code like this:
-
-```javascript
-call velex_slow.applyCustomTimed(tower,Event.getTarget(),R2I(0.24*1000),5)
-```
-`R2I(0.24*1000)` is passed as level argument to the apply() f-n. Why? Shouldn't you pass tower's level there? The answer is that in the same code you will see that buff's modifier was defined like this:
+Sometimes in original tower scripts the power level parameter of BuffType's apply() function is used in a strange way.
+For example, consider this script for the Haunted Rubble tower:
 
 ```javascript
-call slow.addModification(MOD_MOVESPEED,0,-0.001)
-...
-velex_slow.setBuffModifier...
+
+globals 
+    //@export
+    BuffType velex_slow
+endglobals
+
+//The init function
+private function init takes nothing returns nothing
+    local Modifier slow=Modifier.create() 
+    call slow.addModification(MOD_MOVESPEED,0,-0.001) 
+    set velex_slow=BuffType.create(0,0,false) // apply custom timed  
+    call velex_slow.setBuffIcon('@@0@@')
+    call velex_slow.setBuffModifier(slow) 
+    call velex_slow.setStackingGroup("velex_slow1") 
+endfunction
+
+function onAttack takes Tower tower returns nothing
+    local Unit creep = Event.getTarget() 
+    local integer size = creep.getSize()
+    local boolean calc
+
+    if size == SIZE_BOSS then 
+        set calc=tower.calcChance((.15+tower.getLevel()*0.0015)*2/3)
+    else
+        set calc=tower.calcChance(.15+tower.getLevel()*0.0015)
+    endif
+    if(calc==true) then
+        call velex_slow.applyCustomTimed(tower,Event.getTarget(),R2I(0.15*1000),5)
+    endif
+endfunction
+
 ```
 
-`setBuffModifier` means that modifier scales with buff's power level, the argument pass to apply() f-n. This means that modifier's value will be modifier by this level.
-Coming back to `R2I(0.24*1000)`, the answer is that this value is passed because we want modifier to have value of `-0.001 * 0.24 * 1000 = -0.24` AND we also want the power level to be 240. In original API modifier was defined once, so it wasn't possible to define values for different tiers, so they had to be modified in such roundabout way. We want power level to be 240 instead of tower's level because we don't want to scale this modifier by tower level.
+The effect of this script should be:
+"When this tower attacks a creep it has a 15% (10% for bosses) chance to slow it by 15% for 5 seconds.
+Level Bonus:
++0.15% (0.1% for bosses) chance"
 
-In conclusion, for such cases you can define modifier's value completely (so just -0.24, not -0.001) and we can pass tower's `tier` as power level to apply f-n().
+The important parts here are the calls to addModification() and applyCustomTimed().
+`addModification()` receives `0` for `baseValue` and `-0.001` for `levelAdd`, which doesn't make sense because tower should slow the target by 15%.
+`applyCustomTimed()` receives `R2I(0.15*1000)` for `level` which makes even less sense. You would expect to see tower's level used as an argument here.
+
+Here are all of the reasons:
+1) Modifier was set using `setBuffModifier()` function which means that modifier and it's modifications will scale by buff's power level. This means that the final value of slow modification will be `0 + -0.001 * R2I(0.15*1000) = -0.15` which is the expected -15% slow based on effect description.
+2) Buff power level passed to `applyCustomTimed()` is used to compare buffs when a buff of same time is already active on a mob and we need to determine whether the old or new buff has priority. This is why we can't use tower's level here because in that case Haunted Rubble of level 50 would override the effect of Haunted Debris level 10 even though the slow effect of Haunted Debris is stronger. (Haunted Debris is the second tier in the family of towers that Haunted Rubble belongs to)
+3) `0.15` is multiplied by `1000` because buff power levels are integers. For the same reason, modification has to use `-0.001` for the `levelAdd`, to remove multiplication by `1000`.
+4) Modification `levelAdd` is negative to make the final slow value negative. Power level can't be negative because then comparison of buff power levels would be incorrect and buff's that slowed mobs less would be considered stronger.
+
+When translating scripts with logic like this, you can translate it without changes because all of the related functions accept same parameters as in the original API.
+
+For example, here's the script for Haunted Rubble translated to godot API:
+
+```javascript
+func _ready():
+	var atrophy_trigger: Buff = Buff.new("atrophy_trigger")
+	atrophy_trigger.add_event_handler(Buff.EventType.ATTACK, self, "_on_attack")
+	atrophy_trigger.apply_to_unit_permanent(self, self, 0, false)
+
+
+func _on_attack(event: Event):
+	var tower: Unit = self
+	var mob: Unit = event.get_target()
+	var size: int = mob.get_size()
+	var calc: bool
+
+	if size == Mob.Size.BOSS: 
+        calc = tower.calc_chance((0.15 + tower.get_level() * 0.0015) * 2 / 3)
+    else:
+        calc = tower.calc_chance(0.15 + tower.get_level() * 0.0015)
+
+	if calc == true:
+		var atrophy: Buff = Buff.new("velex_slow")
+		var slow: Modifier = Modifier.new()
+		slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
+		atrophy.set_buff_icon("@@0@@")
+		atrophy.set_buff_modifier(slow)
+		atrophy.set_stacking_group("velex_slow1")
+
+		atrophy.apply_to_unit(tower, mob, int(0.15 * 1000), 5.0, 0.0, false)
+```
