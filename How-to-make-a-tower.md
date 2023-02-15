@@ -43,4 +43,4 @@ TODO: explain how to add sprite to scene
 4. Press again on individual triggers to see contents.
 
 Look at existing towers and how their scripts are implemented.
-Read about API differences [here](https://github.com/Praytic/youtd-godot/wiki/API-differences).
+Read the following page: [How to script a tower](https://github.com/Praytic/youtd-godot/wiki/How-to-script-a-tower).
