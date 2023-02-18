@@ -226,6 +226,19 @@ Godot API:
     example_buff.add_event_handler_unit_comes_in_range(self, "range_handler", 300.0, Buff.TargetType.RACE_UNDEAD)
 ```
 
+# Add specials modifiers
+
+Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section but not defined in any way in trigger scripts. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then define the modifier in tower's _ready() method.
+
+For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
+
+```javascript
+func _ready():
+    var specials_modifier: Modifier = Modifier.new()
+    specials_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
+    add_modifier(specials_modifier)
+```
+
 # Buff power level pecularities
 
 Sometimes in original tower scripts the power level parameter of BuffType's apply() function is used in a strange way.
