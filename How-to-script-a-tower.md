@@ -42,19 +42,15 @@ Godot API:
 
 Original API:
 ```javascript
-    method setModifier takes Modifier mod returns nothing
     method setBuffModifier takes Modifier mod returns nothing
 
-    call example_buff.setModifier(example_modifier)
     call example_buff.setBuffModifier(example_modifier)
 ```
 
 Godot API:
 ```javascript
-    func set_modifier(modifier: Modifier)
     func set_buff_modifier(modifier: Modifier)
 
-    example_buff.set_modifier(example_modifier)
     example_buff.set_buff_modifier(example_modifier)
 ```
 
