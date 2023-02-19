@@ -299,9 +299,9 @@ For example, here's the script for Haunted Rubble translated to godot API:
 
 ```javascript
 func _ready():
-    var atrophy_trigger: Buff = Buff.new("atrophy_trigger")
-    atrophy_trigger.add_event_handler(Buff.EventType.ATTACK, self, "_on_attack")
-    atrophy_trigger.apply_to_unit_permanent(self, self, 0, false)
+    var on_attack_buff: Buff = Buff.new("")
+    on_attack_buff.add_event_handler(Buff.EventType.ATTACK, self, "_on_attack")
+    on_attack_buff.apply_to_unit_permanent(self, self, 0, false)
 
 
 func _on_attack(event: Event):
@@ -395,11 +395,11 @@ And here is the reworked script that can be used by all tiers of the tower famil
 ```javascript
 
 const _tier_stats_map: Dictionary = {
-	1: {instant_kill_chance = 0.10},
-	2: {instant_kill_chance = 0.20},
-	3: {instant_kill_chance = 0.30},
-	4: {instant_kill_chance = 0.40},
-	5: {instant_kill_chance = 0.50},
+    1: {instant_kill_chance = 0.10},
+    2: {instant_kill_chance = 0.20},
+    3: {instant_kill_chance = 0.30},
+    4: {instant_kill_chance = 0.40},
+    5: {instant_kill_chance = 0.50},
 }
 
 func on_damage(event: Event):
