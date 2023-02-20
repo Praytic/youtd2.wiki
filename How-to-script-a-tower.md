@@ -359,11 +359,9 @@ Here's are example scripts for tier 1 and tier 2 towers:
 
 function onDamage takes Tower tower returns nothing
     local Unit creep = Event.getTarget() 
-    local boolean calc
+    local boolean calc = tower.calcChance(0.10)
 
-    set calc=tower.calcChance(0.10)
-
-    if(calc==true) then
+    if (calc == true) then
         call tower.killInstantly(creep)
     endif
 endfunction
@@ -374,11 +372,9 @@ endfunction
 
 function onDamage takes Tower tower returns nothing
     local Unit creep = Event.getTarget() 
-    local boolean calc
+    local boolean calc = tower.calcChance(0.20)
 
-    set calc=tower.calcChance(0.20)
-
-    if(calc==true) then
+    if (calc == true) then
         call tower.killInstantly(creep)
     endif
 endfunction
@@ -393,8 +389,6 @@ Here are the above scripts translated into godot API:
 func on_damage(event: Event):
     var tower = self
     var creep: Unit = event.get_target()
-    local boolean calc
-
     var calc: bool = tower.calc_chance(0.1)
 
     if calc == true:
@@ -405,8 +399,6 @@ func on_damage(event: Event):
 func on_damage(event: Event):
     var tower = self
     var creep: Unit = event.get_target()
-    local boolean calc
-
     var calc: bool = tower.calc_chance(0.2)
 
     if calc == true:
@@ -428,10 +420,7 @@ fun _get_tier_stats() -> Dictionary:
 
 func on_damage(event: Event):
     var tower = self
-
     var creep: Unit = event.get_target()
-    local boolean calc
-
     var calc: bool = tower.calc_chance(_stats.instant_kill_chance)
 
     if calc == true:
