@@ -222,6 +222,29 @@ Godot API:
     example_buff.add_event_handler_unit_comes_in_range(self, "range_handler", 300.0, Buff.TargetType.RACE_UNDEAD)
 ```
 
+## Event handlers on towers
+
+Original scripts don't contain code that adds event handlers on towers, so you'll have to figure it out yourself.
+
+Look at the tower on the website. Find the "Toggle Triggers" section. Look at what types of events the tower has. Then create event handlers like this:
+
+```javascript
+func _ready():
+    var triggers_buff: Buff = Buff.new("")
+    triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
+    triggers_buff.add_event_handler(Buff.EventType.ATTACK, self, "on_attack")
+#   etc...
+    apply_to_unit_permanent(self, self, triggers_buff, true)
+
+
+func _on_damage():
+#   trigger code here
+
+
+func _on_attack():
+#   trigger code here
+```
+
 # getUnit()
 
 In original API, Tower and Creep classes have `getUnit()` method. It returns the unit that these classes wrap. In godot API Tower and Mob(Creep) are subclasses of Unit, so getUnit() is not needed. Whenever you encounter `tower.getUnit()` you can replace it with just `tower`.
