@@ -417,24 +417,22 @@ And here is the reworked script that can be used by all tiers of the tower famil
 
 ```javascript
 
-const _tier_stats_map: Dictionary = {
-    1: {instant_kill_chance = 0.10},
-    2: {instant_kill_chance = 0.20},
-    3: {instant_kill_chance = 0.30},
-    4: {instant_kill_chance = 0.40},
-    5: {instant_kill_chance = 0.50},
-}
+fun _get_tier_stats() -> Dictionary:
+    return {
+        1: {instant_kill_chance = 0.10},
+        2: {instant_kill_chance = 0.20},
+        3: {instant_kill_chance = 0.30},
+        4: {instant_kill_chance = 0.40},
+        5: {instant_kill_chance = 0.50},
+    }
 
 func on_damage(event: Event):
     var tower = self
 
-    var tier = tower.get_tier()
-    var stats = _tier_stats_map[tier]
-
     var creep: Unit = event.get_target()
     local boolean calc
 
-    var calc: bool = tower.calc_chance(stats.instant_kill_chance)
+    var calc: bool = tower.calc_chance(_stats.instant_kill_chance)
 
     if calc == true:
         tower.kill_instantly(creep)
@@ -442,4 +440,4 @@ func on_damage(event: Event):
 
 (Note that code for adding on_damage() event handler was omitted for clarity)
 
-You put the value that is different for each tier into a Dictionary. Each tower tier will use the same script but because the `tier` is different, each tier will get it's own value from the Dictionary.
+You put the value that is different for each tier into a Dictionary and place it in `_get_tier_stats()`. That function is called by the base class Tower and stores the stats for current tier in `_stats` variable. Back in the tower script, you can access stats for current tier in `_stats`. Each tower tier will use the same script but will get it's own version of `_stats`.
