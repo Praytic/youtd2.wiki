@@ -409,7 +409,7 @@ And here is the reworked script that can be used by all tiers of the tower famil
 
 ```javascript
 
-fun _get_tier_stats() -> Dictionary:
+func _get_tier_stats() -> Dictionary:
     return {
         1: {instant_kill_chance = 0.10},
         2: {instant_kill_chance = 0.20},
