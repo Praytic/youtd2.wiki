@@ -431,6 +431,23 @@ func on_damage(event: Event):
 
 You put the value that is different for each tier into a Dictionary and place it in `_get_tier_stats()`. That function is called by the base class Tower and stores the stats for current tier in `_stats` variable. Back in the tower script, you can access stats for current tier in `_stats`. Each tower tier will use the same script but will get it's own version of `_stats`.
 
+# Effect functions
+
+|Original|Godot|
+|---------|--------|
+|Effect(id).destroy()|Effect.destroy_effect(id)|
+|Effect(id).noDeathAnimation()|Effect.no_death_animation(id)|
+
+Instead of using `.mdl` paths, use paths to effect scenes:
+
+```javascript
+call Effect.createSimpleAtUnit("Abilities\\Weapons\\Bolt\\BoltImpact.mdl", creep)
+
+Effect.create_simple_at_unit("res://Scenes/Effects/BoltImpact.tscn", creep)
+```
+
+Check before using an effect path, it may not be implemented.
+
 # Misc functions
 
 
