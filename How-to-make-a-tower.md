@@ -18,16 +18,16 @@ The following steps describe how to make a tower based on an existing tower from
 
 1. Right click on `Tower.tscn` in file panel in godot editor.
 2. Select "New Inherited Scene", a new scene inheriting from `Tower.tscn` will be created.
-3. Press save.
+3. Save the scene (Ctrl+S).
 4. Scene name should match the one that's defined in the csv file.
 5. Save in `Scenes/Towers/Instances` folder.
 6. Repeat for other tiers of the tower family.
-7. Right click on `Towers/Instances` and select "New Script...".
+7. Right click on `Scenes/Towers/Instances` and select "New Script...".
 8. Enter "Tower" in the "Inherits:" field.
 8. Script name should be the same as the scene name for the first tier.
 
 The scene(.tscn) file is used to setup the visuals of the tower. Here you can add sprites to define how the tower will look.
-The script(.gd) file is used to define tower spells and effects.
+The script(.gd) file is used to define tower spells and effects. Note that the script file is attached automatically to all scene tiers.
 Only one script is created per tower family because scripts for towers of same family do the same thing with increasing numbers for each tier. This means that one script can be defined and change values based on tower tier.
 
 # Create tower visual
