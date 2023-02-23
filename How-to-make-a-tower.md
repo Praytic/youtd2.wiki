@@ -16,7 +16,7 @@ The following steps describe how to make a tower based on an existing tower from
 
 # Create tower files
 
-1. Right click on Tower.tscn in file panel in godot editor.
+1. Right click on `Tower.tscn` in file panel in godot editor.
 2. Select "New Inherited Scene", a new scene inheriting from `Tower.tscn` will be created.
 3. Press save.
 4. Scene name should match the one that's defined in the csv file.
