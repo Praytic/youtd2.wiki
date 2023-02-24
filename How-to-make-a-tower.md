@@ -43,11 +43,4 @@ TODO: explain how to add sprite to scene
 
 # Write tower script
 
-1. Find your tower on this website: https://interactive.youtd.best/towers/
-2. Read the specials and spells section to understand what the tower does.
-3. Press on the "Toggle Triggers" button to open the triggers section. Some towers do not have this.
-4. Press again on individual triggers to see contents.
-
-Look at existing towers and how their scripts are implemented.
-
-Read the following page for an in-depth description: [How to script a tower](https://github.com/Praytic/youtd-godot/wiki/How-to-script-a-tower).
+Read the following page: [How to script a tower](https://github.com/Praytic/youtd-godot/wiki/How-to-script-a-tower).
