@@ -14,7 +14,19 @@ The following steps describe how to make a tower based on an existing tower from
 8. The "scene name" column should contain: use the name of the lowest tier in the tower family + tier number, without spaces. For example, "Tiny Shrub"="TinyShrub1", "Shrub"="TinyShrub2", "Greater Shrub"="TinyShrub3" and so on.
 9. Repeat for other towers in the family.
 
-# Create tower files
+# Create tower script
+
+1. Right click on `Scenes/Towers/Instances` and select "New Script...".
+2. Enter "Tower" in the "Inherits:" field.
+3. Script name should be the same as the scene name for the first tier (TinyShrub1.gd).
+
+The script(.gd) file is used to define tower spells and effects. Only one script is created per tower family because scripts for towers of same family do the same thing with increasing numbers for each tier. This means that one script can be defined and change values based on tower tier.
+
+# Create tower scenes
+
+You don't need to do this step if the assets for the visual are not ready. If you don't create tower scenes, then the default `Tower.tscn` will be used.
+
+Current process is the following:
 
 1. Right click on `Tower.tscn` in file panel in godot editor.
 2. Select "New Inherited Scene", a new scene inheriting from `Tower.tscn` will be created.
@@ -22,13 +34,8 @@ The following steps describe how to make a tower based on an existing tower from
 4. Scene name should match the one that's defined in the csv file.
 5. Save in `Scenes/Towers/Instances` folder.
 6. Repeat for other towers in the family.
-7. Right click on `Scenes/Towers/Instances` and select "New Script...".
-8. Enter "Tower" in the "Inherits:" field.
-8. Script name should be the same as the scene name for the first tier (TinyShrub1.gd).
 
-The scene(.tscn) file is used to setup the visuals of the tower. Here you can add sprites to define how the tower will look.
-The script(.gd) file is used to define tower spells and effects. Note that the script file is attached automatically to all scene tiers.
-Only one script is created per tower family because scripts for towers of same family do the same thing with increasing numbers for each tier. This means that one script can be defined and change values based on tower tier.
+The scene(.tscn) file is used to setup the visuals of the tower. Here you can add sprites to define how the tower will look. Note that you should not change the script of the scene in the editor. It will be automatically set to the script you created in previous step when the tower is created.
 
 # Create tower visual
 
