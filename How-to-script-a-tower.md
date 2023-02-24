@@ -6,8 +6,8 @@ Follow these steps to understand what the tower does:
 2. Read the specials and spells section.
 3. Press on the "Toggle Triggers" button to open the triggers section. Some towers do not have this.
 4. Press again on individual triggers to see contents.
-
-Look at existing towers and how their scripts are implemented.
+5. Look at existing scripts for towers that are similar to the tower you are scripting.
+6. Translate the description of specials and the scripts in triggers section into your tower script.
 
 # Modifiers
 
