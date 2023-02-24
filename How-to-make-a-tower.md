@@ -11,7 +11,7 @@ The following steps describe how to make a tower based on an existing tower from
 5. Add a new row below the first row, the one that contains column names.
 6. Fill in properties.
 7. Note that everything related to specials, spells and other effects is defined in scripts, not the csv file.
-8. The first column called "class name" should contain the name that will be used for the tower class, files and assets in the game. The following rule is used to define a class name: use the name of the lowest tier in the tower family + tier number, without spaces. For example, "Tiny Shrub"="TinyShrub1", "Shrub"="TinyShrub2", "Greater Shrub"="TinyShrub3" and so on.
+8. The "scene name" column should contain: use the name of the lowest tier in the tower family + tier number, without spaces. For example, "Tiny Shrub"="TinyShrub1", "Shrub"="TinyShrub2", "Greater Shrub"="TinyShrub3" and so on.
 9. Repeat for other towers in the family.
 
 # Create tower files
@@ -21,10 +21,10 @@ The following steps describe how to make a tower based on an existing tower from
 3. Save the scene (Ctrl+S).
 4. Scene name should match the one that's defined in the csv file.
 5. Save in `Scenes/Towers/Instances` folder.
-6. Repeat for other tiers of the tower family.
+6. Repeat for other towers in the family.
 7. Right click on `Scenes/Towers/Instances` and select "New Script...".
 8. Enter "Tower" in the "Inherits:" field.
-8. Script name should be the same as the scene name for the first tier.
+8. Script name should be the same as the scene name for the first tier (TinyShrub1.gd).
 
 The scene(.tscn) file is used to setup the visuals of the tower. Here you can add sprites to define how the tower will look.
 The script(.gd) file is used to define tower spells and effects. Note that the script file is attached automatically to all scene tiers.
