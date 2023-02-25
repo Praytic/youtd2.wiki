@@ -9,114 +9,27 @@ Follow these steps to understand what the tower does:
 5. Look at existing scripts for towers that are similar to the tower you are scripting.
 6. Translate the description of specials and the scripts in triggers section into your tower script.
 
-# Modifiers
+# API differences
 
-## Define modifier
+|Original|Godot|
+|---------|--------|
+| `set example_buff = BuffType.create(10.0, 0.1, false)` | `var example_buff: Buff = Buff.new("example_buff", 10.0, 0.1, false)`|
+| `local Modifier example_modifier = Modifier.create()` | `var example_modifier: Modifier = Modifier.new()`|
+| `call example_modifier.addModification(MOD_DMG_TO_MASS, 0.10, 0.01)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.10, 0.01)`|
+| `call example_buff.setBuffModifier(example_modifier)` | `example_buff.set_buff_modifier(example_modifier)` |
+| `call example_buff.apply(tower, Event.getTarget(), tower.getLevel())` | `example_buff.apply(tower, event.get_target(), tower.get_level())` |
+| `call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 10)` | `example_buff.apply_custom_timed(tower, event.get_target(), tower.get_level(), 10)`|
+| | |
 
-Original API:
-```javascript
-    method addModification takes integer modId, real baseValue, real levelAdd returns nothing
+## Why does Buff.new() need a type string
 
-    local Modifier example_modifier = Modifier.create() 
-    call example_modifier.addModification(MOD_DMG_TO_MASS, 0.10, 0.01)
-    call example_modifier.addModification(MOD_DMG_TO_BOSS, 0.20, 0.02)
-```
+Buff type strings are needed in Godot API to implement override behavior.
 
-Godot API:
-```javascript
-    func add_modification(modification_type: int, value_base: float, level_add: float)
+For example, if a tower applies a slow buff every time it damages a mob you don't want the mob to get slowed until it stops. The intended behavior is that only one instance of the slow buff should be active on a mob at any given time. To do this, when new buff is applied, it's compared to other active buffs on a mob and if there's a buff of same type (with same type string), then it will either override current buff, if new buff is stronger, or not apply, if new buff is weaker.
 
-    var example_modifier: Modifier = Modifier.new()
-    example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.10, 0.01)
-    example_modifier.add_modification(Modification.Type.MOD_DMG_TO_BOSS, 0.20, 0.02)
-```
+In original API, this comparison is implemented by having one global BuffType per buff type, so there's no need for type strings.
 
-# Buffs
-
-## Define a buff
-
-Original API:
-```javascript
-    static method create takes real timeBase, real timeLevelAdd, boolean friendly returns BuffType
-
-    set example_buff = BuffType.create(10.0, 0.1, false)
-```
-
-Godot API:
-```javascript
-    func _init(id: String)
-
-    var example_buff: Buff = Buff.new("example_buff")
-```
-
-## Set modifier for buff
-
-Original API:
-```javascript
-    method setBuffModifier takes Modifier mod returns nothing
-
-    call example_buff.setBuffModifier(example_modifier)
-```
-
-Godot API:
-```javascript
-    func set_buff_modifier(modifier: Modifier)
-
-    example_buff.set_buff_modifier(example_modifier)
-```
-
-## Apply buff to unit
-
-Original API:
-```javascript
-    method apply takes Unit caster, Unit target, integer level returns Buff
-
-    call example_buff.apply(tower, Event.getTarget(), tower.getLevel())
-```
-
-Godot API:
-```javascript
-    func apply_to_unit(caster: Unit, target: Unit, level: int, time_base: float, time_level_add: float, friendly: bool)
-
-    example_buff.apply_to_unit(self, event.get_target(), get_level(), 10.0, 0.1, false)
-```
-
-## Apply to unit with custom time
-
-Original API:
-```javascript
-    method applyCustomTimed takes Unit caster, Unit target, integer level, real time returns Buff
-
-    call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 10)
-```
-
-Godot API:
-```javascript
-    func apply_to_unit(caster: Unit, target: Unit, level: int, time_base: float, time_level_add: float, friendly: bool)
-
-    example_buff.apply_to_unit(self, event.get_target(), get_level(), 10, 0, false)
-```
-
-## Apply to unit permanently
-
-Original API:
-```javascript
-    (same signature for applyCustomTimed)
-
-    call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), -1)
-```
-
-Godot API:
-```javascript
-    func apply_to_unit_permanent(caster: Unit, target: Unit, level: int, friendly: bool)
-
-    example_buff.apply_to_unit(self, event.get_target(), -1, 0, get_level(), false)
-    OR
-    example_buff.apply_to_unit_permanent(self, event.get_target(), get_level(), false)
-
-```
-
-## Define buff and apply it to unit
+## Example translation
 
 Original API:
 ```javascript
@@ -139,13 +52,17 @@ function onAttack takes Tower tower returns nothing
 Godot API:
 ```javascript
 func on_attack(event: Event):
+    var tower = self
+
     var example_modifier: Modifier = Modifier.new()
     example_modifier.add_modification(MOD_MOVESPEED, -0.1, -0.01)
-    var example_buff: Buff = Buff.new("example_buff")
+    var example_buff: Buff = Buff.new("example_buff", 0, 0, false)
     example_buff.set_modifier(example_modifier)
 
-    example_buff.apply_to_unit(self, event.get_target(), 5, 0, get_level(), false)
+    example_buff.apply_custom_timed(tower, event.get_target(), tower.get_level(), 5)
 ```
+
+Note that in godot API, event handlers like `on_attack()` do not receive the object like they do in original API. To make the translated script match the original better, you should manually assign `self` to a named variable like this: `var tower = self`.
 
 # Events
 
@@ -174,7 +91,7 @@ func on_level_up(event: Event):
     // code for event handler here
 
 func _ready():
-    var example_buff: Buff = Buff.new("example_buff")
+    var example_buff: Buff = Buff.new("example_buff", 0, 0, false)
     example_buff.add_event_handler(Buff.EventType.LEVEL_UP, self, "on_level_up")
 ```
 
@@ -198,6 +115,7 @@ endfunction
 ```
 
 Godot API doesn't have an equivalent function but you can achieve the same effect by adding an if statement with `calc_chance()` to the event handler. You'll find that many original tower scripts do it this way:
+
 ```javascript
 func on_damage(event: Event):
     if !calc_chance(0.5 + get_level() * 0.01):
@@ -205,8 +123,8 @@ func on_damage(event: Event):
     // code for event handler here
 
 func _ready():
-    var example_buff: Buff = Buff.new("example_buff")
-    example_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
+    var triggers_buff: Buff = TriggersBuff.new()
+    triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
 ```
 
 ## Add a periodic event handler
@@ -241,7 +159,7 @@ Look at the tower on the website. Find the "Toggle Triggers" section. Look at wh
 
 ```javascript
 func _ready():
-    var triggers_buff: Buff = Buff.new("")
+    var triggers_buff: Buff = TriggersBuff.new()
     triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
     triggers_buff.add_event_handler(Buff.EventType.ATTACK, self, "on_attack")
 #   etc...
@@ -333,7 +251,7 @@ For example, here's the script for Haunted Rubble translated to godot API:
 
 ```javascript
 func _ready():
-    var on_attack_buff: Buff = Buff.new("")
+    var on_attack_buff: Buff = TriggersBuff.new()
     on_attack_buff.add_event_handler(Buff.EventType.ATTACK, self, "_on_attack")
     on_attack_buff.apply_to_unit_permanent(self, self, 0, false)
 
@@ -350,14 +268,14 @@ func _on_attack(event: Event):
         calc = tower.calc_chance(0.15 + tower.get_level() * 0.0015)
 
     if calc == true:
-        var atrophy: Buff = Buff.new("velex_slow")
+        var atrophy: Buff = Buff.new("velex_slow", 0, 0, false)
         var slow: Modifier = Modifier.new()
         slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
         atrophy.set_buff_icon("@@0@@")
         atrophy.set_buff_modifier(slow)
         atrophy.set_stacking_group("velex_slow1")
 
-        atrophy.apply_to_unit(tower, mob, int(0.15 * 1000), 5.0, 0.0, false)
+        atrophy.apply_custom_timed(tower, mob, int(0.15 * 1000), 5.0)
 ```
 
 # How to use a single script for all tiers of a tower family
