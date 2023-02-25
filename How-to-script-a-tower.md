@@ -11,17 +11,23 @@ Follow these steps to understand what the tower does:
 
 # API differences
 
+Most of the functions have the same names in godot API, but with `camelCase` changed to `snake_case`. Some functions have different arguments or argument types. See below for comparison.
+
+## Buffs and Modifiers
+
 |Original|Godot|
 |---------|--------|
-| `set example_buff = BuffType.create(10.0, 0.1, false)` | `var example_buff: Buff = Buff.new("example_buff", 10.0, 0.1, false)`|
+| `set example_buff = BuffType.create(time, timeLevelAdd, false)` | `var example_buff: Buff = Buff.new("example_buff", time, time_level_add, false)`|
 | `local Modifier example_modifier = Modifier.create()` | `var example_modifier: Modifier = Modifier.new()`|
-| `call example_modifier.addModification(MOD_DMG_TO_MASS, 0.10, 0.01)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.10, 0.01)`|
+| `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, value, value_add)`|
 | `call example_buff.setBuffModifier(example_modifier)` | `example_buff.set_buff_modifier(example_modifier)` |
-| `call example_buff.apply(tower, Event.getTarget(), tower.getLevel())` | `example_buff.apply(tower, event.get_target(), tower.get_level())` |
-| `call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 10)` | `example_buff.apply_custom_timed(tower, event.get_target(), tower.get_level(), 10)`|
-| | |
+| `call example_buff.apply(tower, target, level)` | `example_buff.apply(tower, target, level)` |
+| `call example_buff.applyCustomTimed(tower, target, level, time)` | `example_buff.apply_custom_timed(tower, target, level, time)`|
+| `call example_buff.applyCustomPower(tower, target, level)` | `example_buff.apply_custom_power(tower, target, level)`|
+| `call example_buff.applyOnlyTimed(tower, target, time)` | `example_buff.apply_only_timed(tower, target, time)`|
+| `call example_buff.applyAdvanced(tower, target, level, power, time)` | `example_buff.apply_advanced(tower, target, level, power, time)`|
 
-## Why does Buff.new() need a type string
+### Why Buff.new() has a type string parameter
 
 Buff type strings are needed in Godot API to implement override behavior.
 
@@ -29,7 +35,7 @@ For example, if a tower applies a slow buff every time it damages a mob you don'
 
 In original API, this comparison is implemented by having one global BuffType per buff type, so there's no need for type strings.
 
-## Example translation
+### Example translation
 
 Original API:
 ```javascript
@@ -64,9 +70,14 @@ func on_attack(event: Event):
 
 Note that in godot API, event handlers like `on_attack()` do not receive the object like they do in original API. To make the translated script match the original better, you should manually assign `self` to a named variable like this: `var tower = self`.
 
-# Events
+## Events
 
-## Add an event handler
+|Original|Godot|
+|---------|--------|
+| `call exampleBuff.addEventOnLevelUp(EventHandler.onLevelUp)` | `exampleBuff.add_event_on_level_up(self, "_on_level_up")`|
+| `call exampleBuff.addPeriodicEvent(EventHandler.periodicHandler, period)` | example_buff.add_event_handler_periodic(self, "periodic_handler", period)` |
+
+### Add an event handler
 
 Original API:
 ```javascript
@@ -127,18 +138,6 @@ func _ready():
     triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
 ```
 
-## Add a periodic event handler
-
-Original API:
-```javascript
-    call exampleBuff.addPeriodicEvent(EventHandler.periodicHandler, 3.0)
-```
-
-Godot API:
-```javascript
-    example_buff.add_event_handler_periodic(self, "periodic_handler", 3.0)
-```
-
 ## Add "unit comes in range" event handler
 
 Original API:
@@ -181,6 +180,7 @@ In original API, Tower and Creep classes have `getUnit()` method. It returns the
 # Add specials modifiers
 
 Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section but not defined in any way in trigger scripts. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then define the modifier in tower's _ready() method.
+
 
 For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
 
@@ -379,8 +379,8 @@ Check before using an effect path, it may not be implemented.
 
 # Misc functions
 
-
 |Original|Godot|
 |---------|--------|
-|RMaxBJ()|max()|
+| `RMaxBJ(a, b)` | `max(a, b)` |
+| `R2I(x)` | `int(x)` |
 
