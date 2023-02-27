@@ -19,7 +19,7 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 |---------|--------|
 | `set example_buff = BuffType.create(time, timeLevelAdd, false)` | `var example_buff: Buff = Buff.new("example_buff", time, time_level_add, false)`|
 | `local Modifier example_modifier = Modifier.create()` | `var example_modifier: Modifier = Modifier.new()`|
-| `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, value, value_add)`|
+| `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Unit.ModType.MOD_DMG_TO_MASS, value, value_add)`|
 | `call example_buff.setBuffModifier(example_modifier)` | `example_buff.set_buff_modifier(example_modifier)` |
 | `call example_buff.apply(tower, target, level)` | `example_buff.apply(tower, target, level)` |
 | `call example_buff.applyCustomTimed(tower, target, level, time)` | `example_buff.apply_custom_timed(tower, target, level, time)`|
@@ -187,7 +187,7 @@ For example, here's how you would add a specials modifier for "+30% dmg to masse
 ```javascript
 func _ready():
     var specials_modifier: Modifier = Modifier.new()
-    specials_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
+    specials_modifier.add_modification(Unit.ModType.MOD_DMG_TO_MASS, 0.3, 0.01)
     add_modifier(specials_modifier)
 ```
 
@@ -262,7 +262,7 @@ func _on_attack(event: Event):
     var size: int = mob.get_size()
     var calc: bool
 
-    if size == Mob.Size.BOSS: 
+    if size == Unit.MobSize.BOSS: 
         calc = tower.calc_chance((0.15 + tower.get_level() * 0.0015) * 2 / 3)
     else:
         calc = tower.calc_chance(0.15 + tower.get_level() * 0.0015)
@@ -270,7 +270,7 @@ func _on_attack(event: Event):
     if calc == true:
         var atrophy: Buff = Buff.new("velex_slow", 0, 0, false)
         var slow: Modifier = Modifier.new()
-        slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
+        slow.add_modification(Unit.ModType.MOD_MOVE_SPEED, 0, -0.001)
         atrophy.set_buff_icon("@@0@@")
         atrophy.set_buff_modifier(slow)
         atrophy.set_stacking_group("velex_slow1")
