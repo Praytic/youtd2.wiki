@@ -74,81 +74,9 @@ Note that in godot API, event handlers like `on_attack()` do not receive the obj
 
 |Original|Godot|
 |---------|--------|
-| `call exampleBuff.addEventOnLevelUp(EventHandler.onLevelUp)` | `exampleBuff.add_event_on_level_up(self, "_on_level_up")`|
-| `call exampleBuff.addPeriodicEvent(EventHandler.periodicHandler, period)` | example_buff.add_event_handler_periodic(self, "periodic_handler", period)` |
-
-### Add an event handler
-
-Original API:
-```javascript
-globals 
-  //@export
-  BuffType example_buff
-endglobals
-
-function onLevelUp takes Buff b returns nothing
-    // code for event handler here
-endfunction 
-
-private function init takes nothing returns nothing
-    set exampleBuff = BuffType.create(0.0, 0.0, false)
-    call exampleBuff.addEventOnLevelUp(EventHandler.onLevelUp)
-endfunction
-```
-
-Godot API:
-```javascript
-func on_level_up(event: Event):
-    // code for event handler here
-
-func _ready():
-    var example_buff: Buff = Buff.new("example_buff", 0, 0, false)
-    example_buff.add_event_handler(Buff.EventType.LEVEL_UP, self, "on_level_up")
-```
-
-## Add an event handler with chance
-
-Original API:
-```javascript
-globals 
-  //@export
-  BuffType example_buff
-endglobals
-
-function onDamage takes Buff b returns nothing
-    // code for event handler here
-endfunction 
-
-private function init takes nothing returns nothing
-    set exampleBuff = BuffType.create(0.0, 0.0, false)
-    call exampleBuff.addEventOnDamage(EventHandler.onDamage, 0.5, 0.01)
-endfunction
-```
-
-Godot API doesn't have an equivalent function but you can achieve the same effect by adding an if statement with `calc_chance()` to the event handler. You'll find that many original tower scripts do it this way:
-
-```javascript
-func on_damage(event: Event):
-    if !calc_chance(0.5 + get_level() * 0.01):
-        return
-    // code for event handler here
-
-func _ready():
-    var triggers_buff: Buff = TriggersBuff.new()
-    triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
-```
-
-## Add "unit comes in range" event handler
-
-Original API:
-```javascript
-    call exampleBuff.addEventOnUnitComesInRange(EventHandler.rangeHandler, 300.0, TARGET_TYPE_RACE_UNDEAD)
-```
-
-Godot API:
-```javascript
-    example_buff.add_event_handler_unit_comes_in_range(self, "range_handler", 300.0, Buff.TargetType.RACE_UNDEAD)
-```
+| `call exampleBuff.addEventOnLevelUp(handler_function)` | `exampleBuff.add_event_on_level_up(handler_object, handler_function)`|
+| `call exampleBuff.addPeriodicEvent(handler_function, period)` | `example_buff.add_event_handler_periodic(handler_object, handler_function, period)` |
+| `call exampleBuff.addEventOnUnitComesInRange(handler_function, radius, target_type)` | `example_buff.add_event_handler_unit_comes_in_range(handler_object, handler_function, radius, target_type)` |
 
 ## Event handlers on towers
 
@@ -159,18 +87,22 @@ Look at the tower on the website. Find the "Toggle Triggers" section. Look at wh
 ```javascript
 func _ready():
     var triggers_buff: Buff = TriggersBuff.new()
-    triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage")
-    triggers_buff.add_event_handler(Buff.EventType.ATTACK, self, "on_attack")
-#   etc...
+    triggers_buff.add_event_handler(Buff.EventType.CREATE, self, "on_create")
     apply_to_unit_permanent(self, self, triggers_buff, true)
 
 
-func _on_damage():
-#   trigger code here
+func on_create():
+#   event handler code here
+```
 
+For "damage", "damaged", "attack" and "attacked" events you will need to define chance parameters. You can see chance parameters on the website in this format:
 
-func _on_attack():
-#   trigger code here
+`ONDAMAGE_chance: 0.008    ONDAMAGE_chanceLevelAdd: 0.0015`
+
+Use these value like this:
+
+```javascript
+    triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage", 0.008, 0.0015)
 ```
 
 # getUnit()
@@ -252,11 +184,11 @@ For example, here's the script for Haunted Rubble translated to godot API:
 ```javascript
 func _ready():
     var on_attack_buff: Buff = TriggersBuff.new()
-    on_attack_buff.add_event_handler(Buff.EventType.ATTACK, self, "_on_attack")
+    on_attack_buff.add_event_handler(Buff.EventType.ATTACK, self, "on_attack", 1.0, 0.0)
     on_attack_buff.apply_to_unit_permanent(self, self, 0, false)
 
 
-func _on_attack(event: Event):
+func on_attack(event: Event):
     var tower: Unit = self
     var mob: Unit = event.get_target()
     var size: int = mob.get_size()
