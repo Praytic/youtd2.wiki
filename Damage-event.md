@@ -2,7 +2,7 @@ It's hard to understand when damage event should be emitted.
 
 Naive answer is "every time tower deals damage" but that conflicts with many tower scripts. By looking at tower scripts, it's possible to guess what the behavior should be.
 
-# Damage event SHOULD NOT be emitted from doSpellDamage().
+## Damage event SHOULD NOT be emitted from doSpellDamage().
 
 See "Tentacle Spawn" tower.
 
@@ -10,7 +10,7 @@ See "Tentacle Spawn" tower.
 
 In damage event handler, tower adds debuff that deals periodic damage to creep. Periodic damage is dealt using doSpellDamage(). If doSpellDamage() emitted damage event, then that would call tower's damage event handler and cause debuff to apply again (25% chance). Debuff deals damage 6 times over 6 seconds, chance of debuff is 25%, so that's very close to 100% chance of debuff staying forever on the mob because it keeps triggering itself.
 
-# Damage event SHOULD be emitted from doAttackDamage()
+## Damage event SHOULD be emitted from doAttackDamage()
 
 See "Militia Watchtower" tower.
 
@@ -18,7 +18,7 @@ See "Militia Watchtower" tower.
 
 Axes deal damage using doAttackDamage(). Missing mechanic is implemented in damage event handler. Therefore, damage event needs to be emitted from doAttackDamage() so that axes can miss.
 
-# Damage event SHOULT NOT be emitted recursively from damage event handler
+## Damage event SHOULT NOT be emitted recursively from damage event handler
 
 See "Star Gazer" tower.
 
@@ -26,7 +26,7 @@ See "Star Gazer" tower.
 
 This tower has a damage event handler and inside it it calls doAttackDamage(). Handler has 100% chance. If damage event handler could recursively emit more damage events, then this would cause infinite recursion.
 
-# Event.isMainTarget() should be false for non-main targets of splash attack.
+## Event.isMainTarget() should be false for non-main targets of splash attack.
 
 Check "Fragmentation Round" item.
 In handler for projectile hit event tower checks that isMainTarget() is false.
