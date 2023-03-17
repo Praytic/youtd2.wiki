@@ -10,7 +10,7 @@ See "Tentacle Spawn" tower.
 
 > The tentacle has a 25% chance to rend a target, making it suffer 3% increased spell damage and dealing 20 spell damage per second for 6 seconds. Does not stack.
 
-In damage event handler, tower adds debuff that deals periodic damage to creep. Periodic damage is dealt using doSpellDamage(). If doSpellDamage() emitted damage event, then that would call tower's damage event handler and cause debuff to apply again (25% chance). Debuff deals damage 6 times over 6 seconds, chance of debuff is 25%, so that's very close to 100% chance of debuff staying forever on the mob because it keeps triggering itself.
+In damage event handler, tower adds debuff that deals periodic damage to creep. Periodic damage is dealt using doSpellDamage(). If doSpellDamage() emitted damage event, then that would call tower's damage event handler and cause debuff to apply again (25% chance). Debuff deals damage 6 times over 6 seconds, chance of debuff is 25%, so that is a very high chance of the rend debuff staying forever on the mob because it keeps refreshing itself.
 
 ## Damage event SHOULD be emitted from doAttackDamage()
 
