@@ -35,3 +35,6 @@ Includes simple direct attacks on creeps, main target of splash attack, main tar
 Check "Fragmentation Round" item.
 In handler for projectile hit event tower checks that isMainTarget() is false. According to tower description, projectile hit event should apply to "further fragments and splash damage".
 
+## Event.isMainTarget() only matters for damage and damaged events.
+
+Because it's only used inside those events.
