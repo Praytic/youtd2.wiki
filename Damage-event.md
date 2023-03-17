@@ -26,6 +26,10 @@ See "Star Gazer" tower.
 
 This tower has a damage event handler and inside it it calls doAttackDamage(). Handler has 100% chance. If damage event handler could recursively emit more damage events, then this would cause infinite recursion.
 
+## Event.isMainTarget() should be true for main tower attacks.
+
+Includes simple direct attacks on creeps, main target of splash attack, main target of bounce attack.
+
 ## Event.isMainTarget() should be false for non-main targets of splash attack and all calls to doAttackDamage().
 
 Check "Fragmentation Round" item.
