@@ -2,7 +2,7 @@ This is a collection of "proofs" for how some weird event stuff works. This is n
 
 # Damage event
 
-When should damage event be emitted? Naive answer is "every time tower deals damage" but that conflicts with many tower scripts. By looking at tower scripts, it's possible to guess what the behavior should be.
+When should damage event be emitted? Naive answer is "every time tower deals damage" but that conflicts with many tower scripts.
 
 ## Damage event SHOULD NOT be emitted from doSpellDamage().
 
