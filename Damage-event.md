@@ -38,3 +38,11 @@ In handler for projectile hit event tower checks that isMainTarget() is false. A
 ## Event.isMainTarget() only matters for damage and damaged events.
 
 Because it's only used inside those events.
+
+## Event.isSpellDamage()
+
+Used with significance only in damaged event handlers, there it matters where it's true or false. It's also used in damage events but without significance, like this:
+
+`if Event.isSpellDamage() then stop event handler`
+
+Meaning that can set it to false for all damage events.
