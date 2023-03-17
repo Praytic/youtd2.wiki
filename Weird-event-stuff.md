@@ -1,3 +1,4 @@
+# Damage event
 It's hard to understand when damage event should be emitted.
 
 Naive answer is "every time tower deals damage" but that conflicts with many tower scripts. By looking at tower scripts, it's possible to guess what the behavior should be.
@@ -26,6 +27,8 @@ See "Star Gazer" tower.
 
 This tower has a damage event handler and inside it it calls doAttackDamage(). Handler has 100% chance. If damage event handler could recursively emit more damage events, then this would cause infinite recursion.
 
+# Event.isMainTarget()
+
 ## Event.isMainTarget() should be true for main tower attacks.
 
 Includes simple direct attacks on creeps, main target of splash attack, main target of bounce attack.
@@ -38,6 +41,8 @@ In handler for projectile hit event tower checks that isMainTarget() is false. A
 ## Event.isMainTarget() only matters for damage and damaged events.
 
 Because it's only used inside those events.
+
+# Event.isSpellDamage()
 
 ## Event.isSpellDamage()
 
