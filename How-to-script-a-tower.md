@@ -315,4 +315,4 @@ Check before using an effect path, it may not be implemented.
 |---------|--------|
 | `RMaxBJ(a, b)` | `max(a, b)` |
 | `R2I(x)` | `int(x)` |
-
+| `TriggerSleepAction(time)` | `await get_tree().create_timer(time).timeout` |
