@@ -1,4 +1,4 @@
-This is a collection of "proofs" for how some weird event stuff works. This is not documented anywhere and can only be guessed by looking at tower and item scripts.
+This is a collection of "proofs" for how some weird event stuff works. There is no information about this in the original API documentation so need to guess by looking at tower and item scripts.
 
 # Damage event
 
