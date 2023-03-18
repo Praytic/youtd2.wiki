@@ -292,6 +292,22 @@ func on_damage(event: Event):
 
 You put the value that is different for each tier into a Dictionary and place it in `_get_tier_stats()`. That function is called by the base class Tower and stores the stats for current tier in `_stats` variable. Back in the tower script, you can access stats for current tier in `_stats`. Each tower tier will use the same script but will get it's own version of `_stats`.
 
+# Checking for instance validity after sleep action
+
+Some event handlers need to use sleep action - `TriggerSleepAction()` in original API. During sleep some saved variables may become invalid. For example, if in a damage event you saved the target to later do more damage to it, you need to check that the target still exists because it could've been killed and removed from the game.
+
+In original engine this is done by saving target's UID and then comparing it to current one after sleep:
+
+`creep.getUID() != UID`
+
+If creep doesn't exist, it will return 0 which is not equal to whatever the ID was before.
+
+This is not possible in godot engine because you can't call functions on invalid instances. Therefore we need to check validity like this:
+
+`is_instance_valid(creep)`
+
+You also need to do this for any other saved object that could've disappeared during sleep.
+
 # Effect functions
 
 |Original|Godot|
