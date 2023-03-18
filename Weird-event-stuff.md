@@ -2,7 +2,7 @@ This is a collection of "proofs" for how some weird event stuff works. There is 
 
 # Damage event
 
-When should damage event be emitted? Naive answer is "every time tower deals damage" but that conflicts with many tower scripts.
+When should damage event be emitted? Naive answer is "every time the tower deals damage" but that conflicts with many tower scripts.
 
 ## Damage event SHOULD NOT be emitted from doSpellDamage().
 
@@ -10,7 +10,7 @@ See "Tentacle Spawn" tower.
 
 > The tentacle has a 25% chance to rend a target, making it suffer 3% increased spell damage and dealing 20 spell damage per second for 6 seconds. Does not stack.
 
-In damage event handler, tower adds debuff that deals periodic damage to creep. Periodic damage is dealt using doSpellDamage(). If doSpellDamage() emitted damage event, then that would call tower's damage event handler and cause debuff to apply again (25% chance). Debuff deals damage 6 times over 6 seconds, chance of debuff is 25%, so that is a very high chance of the rend debuff staying forever on the mob because it keeps refreshing itself.
+Periodic damage effect is implemented as a debuff that's applied when the tower damages a target. Periodic damage does the damage to the target using doSpellDamage(). If doSpellDamage() were to emit the damage event then the damage caused by the debuf would be able to trigger a new application of the debuff. A debuff being able to refresh itself is not the correct behavior, therefore doSpellDamage() shouldn't emit damage events.
 
 ## Damage event SHOULD be emitted from doAttackDamage()
 
@@ -18,7 +18,7 @@ See "Militia Watchtower" tower.
 
 > Militia guardians throw axes to up to 3 enemies at once, but each attack has 33% chance to miss.
 
-Axes deal damage using doAttackDamage(). Missing mechanic is implemented in damage event handler. Therefore, damage event needs to be emitted from doAttackDamage() so that axes can miss.
+Tower throws extra projectiles (axes) that deal damage using doAttackDamage(). Chance to miss is implemented in the damage event handler. Therefore, damage event needs to be emitted from doAttackDamage(), otherwise extra projectiles would never miss.
 
 ## Damage event SHOULT NOT be emitted recursively from damage event handler
 
@@ -26,7 +26,7 @@ See "Star Gazer" tower.
 
 > This tower deals an additional amount of spell damage to its target equal to 100% of its attack damage. If the creep is immune this damage is dealt as energy damage equal to 80% of its attack damage not affected by level bonus.
 
-This tower has a damage event handler and inside it it calls doAttackDamage(). Handler has 100% chance. If damage event handler could recursively emit more damage events, then this would cause infinite recursion.
+This tower has a damage event handler which calls doAttackDamage() for some immune targets. Damage event handler has 100% chance. If the damage event handler could recursively emit more damage events, then this would cause infinite recursion for this tower.
 
 # Event.isMainTarget()
 
