@@ -19,7 +19,7 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 |---------|--------|
 | `set example_buff = BuffType.create(time, timeLevelAdd, false)` | `var example_buff: Buff = Buff.new("example_buff", time, time_level_add, false)`|
 | `local Modifier example_modifier = Modifier.create()` | `var example_modifier: Modifier = Modifier.new()`|
-| `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Unit.ModType.MOD_DMG_TO_MASS, value, value_add)`|
+| `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, value, value_add)`|
 | `call example_buff.setBuffModifier(example_modifier)` | `example_buff.set_buff_modifier(example_modifier)` |
 | `call example_buff.apply(tower, target, level)` | `example_buff.apply(tower, target, level)` |
 | `call example_buff.applyCustomTimed(tower, target, level, time)` | `example_buff.apply_custom_timed(tower, target, level, time)`|
@@ -85,7 +85,7 @@ Original scripts don't contain code that adds event handlers on towers, so you'l
 Look at the tower on the website. Find the "Toggle Triggers" section. Look at what types of events the tower has. Then create event handlers like this:
 
 ```javascript
-func _ready():
+func _tower_init():
     var triggers_buff: Buff = TriggersBuff.new()
     triggers_buff.add_event_handler(Buff.EventType.CREATE, self, "on_create")
     apply_to_unit_permanent(self, self, triggers_buff, true)
@@ -111,15 +111,15 @@ In original API, Tower and Creep classes have `getUnit()` method. It returns the
 
 # Add specials modifiers
 
-Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section but not defined in any way in trigger scripts. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then define the modifier in tower's _ready() method.
+Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section but not defined in any way in trigger scripts. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then define the modifier in tower's _tower_init() method.
 
 
 For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
 
 ```javascript
-func _ready():
+func _tower_init():
     var specials_modifier: Modifier = Modifier.new()
-    specials_modifier.add_modification(Unit.ModType.MOD_DMG_TO_MASS, 0.3, 0.01)
+    specials_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
     add_modifier(specials_modifier)
 ```
 
@@ -182,7 +182,7 @@ When translating scripts with logic like this, you can translate it without chan
 For example, here's the script for Haunted Rubble translated to godot API:
 
 ```javascript
-func _ready():
+func _tower_init():
     var on_attack_buff: Buff = TriggersBuff.new()
     on_attack_buff.add_event_handler(Buff.EventType.ATTACK, self, "on_attack", 1.0, 0.0)
     on_attack_buff.apply_to_unit_permanent(self, self, 0, false)
@@ -202,7 +202,7 @@ func on_attack(event: Event):
     if calc == true:
         var atrophy: Buff = Buff.new("velex_slow", 0, 0, false)
         var slow: Modifier = Modifier.new()
-        slow.add_modification(Unit.ModType.MOD_MOVE_SPEED, 0, -0.001)
+        slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
         atrophy.set_buff_icon("@@0@@")
         atrophy.set_buff_modifier(slow)
         atrophy.set_stacking_group("velex_slow1")
