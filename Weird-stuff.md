@@ -52,3 +52,24 @@ Used with significance only in damaged event handlers, there it matters where it
 `if Event.isSpellDamage() then stop event handler`
 
 Meaning that can set it to false for all damage events.
+
+# Autocast.buff_type
+
+Description from engine doc:
+
+<blockquote>
+AUTOCAST_buffType is the buff type of the buff, that this autocast will apply onto units. You must enter your used BuffType here for two reasons:
+First, the tower uses this buff type to check if a unit already has the buff. If it has, it will target another unit instead. Second, if you leave the event handler "onAutocast" totally empty, but state a buff type
+here, then the autocast will automatically apply this buff onto the targeted unit using the towers level as buff power and buff level.
+If the only thing your autocast does is applying the buff onto the target, then do it like this. Leave the handler empty. The enigne will apply the buff for you (which is a bit more performant than calling the
+autocast handler which then applies the buff). However, if your spell does something else in addition to casting this buff, you have to use the autocast handler and apply the buff yourself. If the autocasthandler
+is not completely emtpy, the engine won't apply the buff for you.
+But even if you apply the buff by yourself, state its buff type here, so the engine will do the check if the target already has the buff.
+If you want to cast your buff by yourself and want that the tower also casts it onto units that already have it, then set AUTOCAST_buffType to 0, then the engine will not check if the unit already has the buff
+</blockquote>
+
+"If target unit already has the buff type, autocast will target another unit". What about autocast that uses the target of tower's attacks? Which target will it switch to?
+Tested this with "Small Frost Fire" tower by building 3 of them. That tower deals debuffs to units in radius around main target. What you would expect is that towers would shoot at a group of mobs, apply the debuff and then switch to the next group that doesn't have the debuff yet (autocast will switch, tower keeps attacking old target). That didn't happen, autocast kept being casted on targets that already had the debuff.
+
+Maybe this feature only works for aoe autocasts.
+
