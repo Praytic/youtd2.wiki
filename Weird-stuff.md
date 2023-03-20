@@ -69,7 +69,7 @@ If you want to cast your buff by yourself and want that the tower also casts it 
 </blockquote>
 
 "If target unit already has the buff type, autocast will target another unit". What about autocast that uses the target of tower's attacks? Which target will it switch to?
-Tested this with "Small Frost Fire" tower by building 3 of them. That tower deals debuffs to units in radius around main target. What you would expect is that towers would shoot at a group of mobs, apply the debuff and then switch to the next group that doesn't have the debuff yet (autocast will switch, tower keeps attacking old target). That didn't happen, autocast kept being casted on targets that already had the debuff.
+Tested this with "Small Frost Fire" tower by building 3 of them. That tower deals debuffs to units in radius around main target. What you would expect is that towers would shoot at a group of mobs, apply the debuff and then switch to the next group that doesn't have the debuff yet. That didn't happen, autocast kept casting on targets that already had the debuff until they went out of range.
 
 Maybe this feature only works for aoe autocasts.
 
