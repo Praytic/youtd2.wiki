@@ -59,7 +59,7 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 | `TriggerSleepAction(time)` | `await get_tree().create_timer(time).timeout` |
 | `getOwner()` | `getOwner` (`get_owner()` should not be used, it's reserved by godot) |
 
-### Example translation
+# Example translation
 
 Original API:
 ```javascript
