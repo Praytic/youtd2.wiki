@@ -9,9 +9,11 @@ Follow these steps to understand what the tower does:
 5. Look at existing scripts for towers that are similar to the tower you are scripting.
 6. Translate the description of specials and the scripts in triggers section into your tower script.
 
+
 # API differences
 
 Most of the functions have the same names in godot API, but with `camelCase` changed to `snake_case`. Some functions have different paramaters. See below for comparison.
+
 
 ## Built-in tower functions
 
@@ -20,6 +22,7 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 | `init` | `tower_init` |
 | `onTowerDetails` | `on_tower_details` |
 | `onCreate` | `on_create` |
+
 
 ## BuffTypes and Modifiers
 
@@ -35,6 +38,7 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 | `call buff_type.applyOnlyTimed(tower, target, time)` | `buff_type.apply_only_timed(tower, target, time)`|
 | `call buff_type.applyAdvanced(tower, target, level, power, time)` | `buff_type.apply_advanced(tower, target, level, power, time)`|
 
+
 ## Events
 
 |Original|Godot|
@@ -43,12 +47,14 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 | `call buffType.addPeriodicEvent(handler_function, period)` | `buff_type.add_event_handler_periodic(handler_object, handler_function, period)` |
 | `call buffType.addEventOnUnitComesInRange(handler_function, radius, target_type)` | `buff_type.add_event_handler_unit_comes_in_range(handler_object, handler_function, radius, target_type)` |
 
+
 ## Effects
 
 |Original|Godot|
 |---------|--------|
 | `Effect(id).destroy()` | `Effect.destroy_effect(id)` |
 | `Effect(id).noDeathAnimation()` | `Effect.no_death_animation(id)` |
+
 
 ## Misc
 
@@ -59,54 +65,31 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 | `TriggerSleepAction(time)` | `await get_tree().create_timer(time).timeout` |
 | `getOwner()` | `getOwner` (`get_owner()` should not be used, it's reserved by godot) |
 
-# Example translation
 
-Original API:
+# Things that are not shown in original scripts
+
+
+## Specials modifiers
+
+Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section in text form. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then add modifications in `load_specials()`.
+
+For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
+
 ```javascript
-globals 
-    //@export
-    BuffType buff_type
-endglobals
-
-private function init takes nothing returns nothing
-    local Modifier example_modifier = Modifier.create() 
-    call example_modifier.addModification(MOD_MOVESPEED, -0.1, -0.01) 
-    set buff_type = BuffType.create(0, 0, false)
-    call buff_type.setModifier(example_modifier) 
-endfunction
-
-function onAttack takes Tower tower returns nothing
-    call buff_type.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 5)
+func load_specials(specials: Modifier):
+    specials.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
 ```
 
-Godot API:
-```javascript
 
-var buff_type: BuffType
+## Triggers
 
-func tower_init():
-    var example_modifier: Modifier = Modifier.new()
-    example_modifier.add_modification(MOD_MOVESPEED, -0.1, -0.01)
-    buff_type = BuffType.new("buff_type", 0, 0, false)
-    buff_type.set_modifier(example_modifier)
+Towers can have "Triggers". These are functions that act as handlers for events that happen to the unit. Triggers are displayed on the youtd website as toggleable sections under the tower, for example "On Damage", "On Attack", etc. To translate these triggers, you also need to add them to the tower in the `load_triggers()` function.
 
-func on_attack(event: Event):
-    var tower = self
-
-    buff_type.apply_custom_timed(tower, event.get_target(), tower.get_level(), 5)
-```
-
-Note that in godot API, event handlers like `on_attack()` do not receive the object like they do in original API. To make the translated script match the original better, you should manually assign `self` to a named variable like this: `var tower = self`.
-
-# Event handlers on towers
-
-Original scripts don't contain code that adds event handlers on towers, so you'll have to figure it out yourself.
-
-Look at the tower on the website. Find the "Toggle Triggers" section. Look at what types of events the tower has. Then create event handlers like this:
+For example, here's how you would add an "On Level up" event handler:
 
 ```javascript
-func load_triggers(triggers_buff_type: BuffType):
-    triggers_buff_type.add_event_on_level_up(self, "on_level_up")
+func load_triggers(triggers: BuffType):
+    triggers.add_event_on_level_up(self, "on_level_up")
 
 func on_level_up():
 #   event handler code here
@@ -119,33 +102,30 @@ For "damage", "damaged", "attack" and "attacked" events you will need to define 
 Use these value like this:
 
 ```javascript
-    triggers_buff_type.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage", 0.008, 0.0015)
+func load_triggers(triggers: BuffType):
+    triggers.add_event_on_damage(self, "on_damage", 0.008, 0.0015)
 ```
 
 Note that the following functions don't need to be added as handlers in `load_triggers()`:
-* `tower_init`
-* `on_tower_details`
-* `on_create`
+* `init`
+* `onTowerDetails`
+* `onCreate`
 
-# getUnit()
+
+# Example translation
+
+Here's an example translation of a tower that uses all of the main features:
+
+TODO: give an example translation of imaginary tower that has specials, on attack trigger, creates a buff type in tower_init() and applies a debuff in on attack trigger
+
+# Misc
+
+
+## getUnit()
 
 In original API, Tower and Creep classes have `getUnit()` method. It returns the unit that these classes wrap. In godot API Tower and Mob(Creep) are subclasses of Unit, so getUnit() is not needed. Whenever you encounter `tower.getUnit()` you can replace it with just `tower`.
 
-# Add specials modifiers
-
-Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section but not defined in any way in trigger scripts. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then define the modifier in tower's tower_init() method.
-
-
-For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
-
-```javascript
-func tower_init():
-    var specials_modifier: Modifier = Modifier.new()
-    specials_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
-    add_modifier(specials_modifier)
-```
-
-# Buff power level pecularities
+## Buff power level pecularities
 
 Sometimes in original tower scripts the power level parameter of BuffType's apply() function is used in a strange way.
 For example, consider this script for the Haunted Rubble tower:
@@ -233,7 +213,7 @@ func on_attack(event: Event):
         atrophy.apply_custom_timed(tower, mob, int(0.15 * 1000), 5.0)
 ```
 
-# How to use a single script for all tiers of a tower family
+## How to use a single script for all tiers of a tower family
 
 Towers in the same family are arranged into tiers and each tier differs from others by value of it's effects. For example, if towers in a family have a chance to kill a target instantly, then tier 2 will have a higher chance than tier 1. The logic of the script is the same for all towers. In original scripts, each tier had it's own script so code was duplicated with only the numerical values changing.
 
@@ -315,7 +295,7 @@ func on_damage(event: Event):
 
 You put the value that is different for each tier into a Dictionary and place it in `_get_tier_stats()`. That function is called by the base class Tower and stores the stats for current tier in `_stats` variable. Back in the tower script, you can access stats for current tier in `_stats`. Each tower tier will use the same script but will get it's own version of `_stats`.
 
-# Checking for instance validity after sleep action
+## Checking for instance validity after sleep action
 
 Some event handlers need to use sleep action - `TriggerSleepAction()` in original API. During sleep some saved variables may become invalid. For example, if in a damage event you saved the target to later do more damage to it, you need to check that the target still exists because it could've been killed and removed from the game.
 
