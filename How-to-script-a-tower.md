@@ -76,8 +76,10 @@ Towers can have "Specials" modifiers, which are displayed on the website under "
 For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
 
 ```javascript
-func load_specials(specials: Modifier):
-    specials.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
+func load_specials():
+    var modifier: Modifier = Modifier.new()
+    modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
+    add_modifier(modifier)
 ```
 
 
@@ -164,8 +166,10 @@ extends Tower
 
 var example_buff: BuffType
 
-func load_specials(specials: Modifier):
-    specials.add_modification(Modification.Type.MOD_ATK_CRIT_CHANCE, 0.10, 0.01)
+func load_specials():
+    var modifier: Modifier = Modifier.new()
+    modifier.add_modification(Modification.Type.MOD_ATK_CRIT_CHANCE, 0.10, 0.01)
+    add_modifier(modifier)
 
 func load_triggers(triggers: BuffType):
     triggers.add_event_on_damage(self, "on_damage", 1.0, 0.0)
@@ -385,4 +389,3 @@ This is not possible in godot engine because you can't call functions on invalid
 `is_instance_valid(creep)`
 
 You also need to do this for any other saved object that could've disappeared during sleep.
-
