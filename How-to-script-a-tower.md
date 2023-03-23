@@ -114,9 +114,84 @@ Note that the following functions don't need to be added as handlers in `load_tr
 
 # Example translation
 
-Here's an example translation of a tower that uses all of the main features:
+Here's an example translation of a tower that uses all of the main features.
 
-TODO: give an example translation of imaginary tower that has specials, on attack trigger, creates a buff type in tower_init() and applies a debuff in on attack trigger
+
+## Original script
+
+```javascript
+# "Specials" section
+# +10% crit chance (+1%/lvl)
+
+# "Header" section
+
+globals
+    //@export
+    BuffType exampleBuff
+endglobals
+
+function exampleBuffPeriodic takes Buff b returns nothing
+    if not b.getBuffedUnit().isImmune() then
+        call b.getCaster().doSpellDamage(b.getBuffedUnit(), 100, b.getCaster().calcSpellCritNoBonus())
+        call SFXOnUnit("Objects\\Spawnmodels\\Human\\HumanBlood\\HumanBloodRifleman.mdl", b.getBuffedUnit().getUnit(),"chest")
+    endif
+endfunction
+
+private function init takes nothing returns nothing
+    local Modifier m = Modifier.create()
+    call m.addModification( MOD_SPELL_DAMAGE_RECEIVED, 0.02, 0.01 )
+    
+    set exampleBuff = BuffType.create( 6., 0, false)
+    call exampleBuff.setBuffIcon('@@0@@')
+    call exampleBuff.addPeriodicEvent(EventHandler.exampleBuffPeriodic,1)
+    call exampleBuff.setBuffModifier(m)
+endfunction
+
+# "On Damage" section
+# ONDAMAGE_chance: 0.25
+# ONDAMAGE_chanceLevelAdd: 0.01
+
+function onDamage takes Tower tower returns nothing
+    call exampleBuff.apply(tower, Event.getTarget(), 1)
+endfunction
+```
+
+
+## Godot script
+
+```javascript
+extends Tower
+
+var example_buff: BuffType
+
+func load_specials(specials: Modifier):
+    specials.add_modification(Modification.Type.MOD_ATK_CRIT_CHANCE, 0.10, 0.01)
+
+func load_triggers(triggers: BuffType):
+    triggers.add_event_on_damage(self, "on_damage", 1.0, 0.0)
+
+func example_buff_periodic(event: Event):
+    var b: Buff = event.get_buff()
+
+    if !b.get_buffed_unit().is_immune():
+        b.get_caster().do_spell_damage(b.get_buffed_unit(), 100, b.get_caster().calc_spell_crit_no_bonus())
+        Utils.sfx_on_unit("Objects/Spawnmodels/Human/HumanBlood/HumanBloodRifleman.mdl", b.get_buffed_unit(), "chest")
+
+func tower_init():
+    var modifier: Modifier = Modifier.new()
+    modifier.add_modification(Modification.Type.MOD_SPELL_DAMAGE_RECEIVED, 0.02, 0.01)
+
+    example_buff = BuffType.new("example_buff", 6, 0, false)
+    example_buff.set_buff_icon("@@0@@")
+    example_buff.add_periodic_event(self, "example_buff_periodic", 1)
+    example_buff.set_buff_modifier(modifier)
+
+func on_damage(event: Event):
+    var tower = self
+
+    example_buff.apply(tower, event.get_target(), 1)
+```
+
 
 # Misc
 
