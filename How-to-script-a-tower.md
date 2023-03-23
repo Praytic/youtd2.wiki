@@ -98,7 +98,7 @@ func on_attack(event: Event):
 
 Note that in godot API, event handlers like `on_attack()` do not receive the object like they do in original API. To make the translated script match the original better, you should manually assign `self` to a named variable like this: `var tower = self`.
 
-## Event handlers on towers
+# Event handlers on towers
 
 Original scripts don't contain code that adds event handlers on towers, so you'll have to figure it out yourself.
 
