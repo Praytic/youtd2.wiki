@@ -331,14 +331,3 @@ This is not possible in godot engine because you can't call functions on invalid
 
 You also need to do this for any other saved object that could've disappeared during sleep.
 
-# Effect functions
-
-Instead of using `.mdl` paths, use paths to effect scenes:
-
-```javascript
-call Effect.createSimpleAtUnit("Abilities\\Weapons\\Bolt\\BoltImpact.mdl", creep)
-
-Effect.create_simple_at_unit("res://Scenes/Effects/BoltImpact.tscn", creep)
-```
-
-Check before using an effect path, it may not be implemented.
