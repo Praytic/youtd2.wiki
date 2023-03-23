@@ -11,29 +11,53 @@ Follow these steps to understand what the tower does:
 
 # API differences
 
-Most of the functions have the same names in godot API, but with `camelCase` changed to `snake_case`. Some functions have different arguments or argument types. See below for comparison.
+Most of the functions have the same names in godot API, but with `camelCase` changed to `snake_case`. Some functions have different paramaters. See below for comparison.
 
-## Buffs and Modifiers
+## Built-in tower functions
 
 |Original|Godot|
 |---------|--------|
-| `set example_buff = BuffType.create(time, timeLevelAdd, false)` | `var example_buff: Buff = Buff.new("example_buff", time, time_level_add, false)`|
+| `init` | `tower_init` |
+| `onTowerDetails` | `on_tower_details` |
+| `onCreate` | `on_create` |
+
+## BuffTypes and Modifiers
+
+|Original|Godot|
+|---------|--------|
+| `set buff_type = BuffType.create(time, timeLevelAdd, false)` | `var buff_type: BuffType = BuffType.new("example_buff", time, time_level_add, false)`|
 | `local Modifier example_modifier = Modifier.create()` | `var example_modifier: Modifier = Modifier.new()`|
 | `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, value, value_add)`|
-| `call example_buff.setBuffModifier(example_modifier)` | `example_buff.set_buff_modifier(example_modifier)` |
-| `call example_buff.apply(tower, target, level)` | `example_buff.apply(tower, target, level)` |
-| `call example_buff.applyCustomTimed(tower, target, level, time)` | `example_buff.apply_custom_timed(tower, target, level, time)`|
-| `call example_buff.applyCustomPower(tower, target, level)` | `example_buff.apply_custom_power(tower, target, level)`|
-| `call example_buff.applyOnlyTimed(tower, target, time)` | `example_buff.apply_only_timed(tower, target, time)`|
-| `call example_buff.applyAdvanced(tower, target, level, power, time)` | `example_buff.apply_advanced(tower, target, level, power, time)`|
+| `call buff_type.setBuffModifier(example_modifier)` | `buff_type.set_buff_modifier(example_modifier)` |
+| `call buff_type.apply(tower, target, level)` | `buff_type.apply(tower, target, level)` |
+| `call buff_type.applyCustomTimed(tower, target, level, time)` | `buff_type.apply_custom_timed(tower, target, level, time)`|
+| `call buff_type.applyCustomPower(tower, target, level)` | `buff_type.apply_custom_power(tower, target, level)`|
+| `call buff_type.applyOnlyTimed(tower, target, time)` | `buff_type.apply_only_timed(tower, target, time)`|
+| `call buff_type.applyAdvanced(tower, target, level, power, time)` | `buff_type.apply_advanced(tower, target, level, power, time)`|
 
-### Why Buff.new() has a type string parameter
+## Events
 
-Buff type strings are needed in Godot API to implement override behavior.
+|Original|Godot|
+|---------|--------|
+| `call buffType.addEventOnLevelUp(handler_function)` | `buff_type.add_event_on_level_up(handler_object, handler_function)`|
+| `call buffType.addPeriodicEvent(handler_function, period)` | `buff_type.add_event_handler_periodic(handler_object, handler_function, period)` |
+| `call buffType.addEventOnUnitComesInRange(handler_function, radius, target_type)` | `buff_type.add_event_handler_unit_comes_in_range(handler_object, handler_function, radius, target_type)` |
 
-For example, if a tower applies a slow buff every time it damages a mob you don't want the mob to get slowed until it stops. The intended behavior is that only one instance of the slow buff should be active on a mob at any given time. To do this, when new buff is applied, it's compared to other active buffs on a mob and if there's a buff of same type (with same type string), then it will either override current buff, if new buff is stronger, or not apply, if new buff is weaker.
+## Effects
 
-In original API, this comparison is implemented by having one global BuffType per buff type, so there's no need for type strings.
+|Original|Godot|
+|---------|--------|
+| `Effect(id).destroy()` | `Effect.destroy_effect(id)` |
+| `Effect(id).noDeathAnimation()` | `Effect.no_death_animation(id)` |
+
+## Misc
+
+|Original|Godot|
+|---------|--------|
+| `RMaxBJ(a, b)` | `max(a, b)` |
+| `R2I(x)` | `int(x)` |
+| `TriggerSleepAction(time)` | `await get_tree().create_timer(time).timeout` |
+| `getOwner()` | `getOwner` (`get_owner()` should not be used, it's reserved by godot) |
 
 ### Example translation
 
@@ -41,42 +65,38 @@ Original API:
 ```javascript
 globals 
     //@export
-    BuffType example_buff
+    BuffType buff_type
 endglobals
 
 private function init takes nothing returns nothing
     local Modifier example_modifier = Modifier.create() 
     call example_modifier.addModification(MOD_MOVESPEED, -0.1, -0.01) 
-    set example_buff = BuffType.create(0, 0, false)
-    call example_buff.setModifier(example_modifier) 
+    set buff_type = BuffType.create(0, 0, false)
+    call buff_type.setModifier(example_modifier) 
 endfunction
 
 function onAttack takes Tower tower returns nothing
-    call example_buff.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 5)
+    call buff_type.applyCustomTimed(tower, Event.getTarget(), tower.getLevel(), 5)
 ```
 
 Godot API:
 ```javascript
+
+var buff_type: BuffType
+
+func tower_init():
+    var example_modifier: Modifier = Modifier.new()
+    example_modifier.add_modification(MOD_MOVESPEED, -0.1, -0.01)
+    buff_type = BuffType.new("buff_type", 0, 0, false)
+    buff_type.set_modifier(example_modifier)
+
 func on_attack(event: Event):
     var tower = self
 
-    var example_modifier: Modifier = Modifier.new()
-    example_modifier.add_modification(MOD_MOVESPEED, -0.1, -0.01)
-    var example_buff: Buff = Buff.new("example_buff", 0, 0, false)
-    example_buff.set_modifier(example_modifier)
-
-    example_buff.apply_custom_timed(tower, event.get_target(), tower.get_level(), 5)
+    buff_type.apply_custom_timed(tower, event.get_target(), tower.get_level(), 5)
 ```
 
 Note that in godot API, event handlers like `on_attack()` do not receive the object like they do in original API. To make the translated script match the original better, you should manually assign `self` to a named variable like this: `var tower = self`.
-
-## Events
-
-|Original|Godot|
-|---------|--------|
-| `call exampleBuff.addEventOnLevelUp(handler_function)` | `exampleBuff.add_event_on_level_up(handler_object, handler_function)`|
-| `call exampleBuff.addPeriodicEvent(handler_function, period)` | `example_buff.add_event_handler_periodic(handler_object, handler_function, period)` |
-| `call exampleBuff.addEventOnUnitComesInRange(handler_function, radius, target_type)` | `example_buff.add_event_handler_unit_comes_in_range(handler_object, handler_function, radius, target_type)` |
 
 ## Event handlers on towers
 
@@ -85,13 +105,10 @@ Original scripts don't contain code that adds event handlers on towers, so you'l
 Look at the tower on the website. Find the "Toggle Triggers" section. Look at what types of events the tower has. Then create event handlers like this:
 
 ```javascript
-func _tower_init():
-    var triggers_buff: Buff = TriggersBuff.new()
-    triggers_buff.add_event_handler(Buff.EventType.CREATE, self, "on_create")
-    apply_to_unit_permanent(self, self, triggers_buff, true)
+func load_triggers(triggers_buff_type: BuffType):
+    triggers_buff_type.add_event_on_level_up(self, "on_level_up")
 
-
-func on_create():
+func on_level_up():
 #   event handler code here
 ```
 
@@ -102,8 +119,13 @@ For "damage", "damaged", "attack" and "attacked" events you will need to define 
 Use these value like this:
 
 ```javascript
-    triggers_buff.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage", 0.008, 0.0015)
+    triggers_buff_type.add_event_handler(Buff.EventType.DAMAGE, self, "on_damage", 0.008, 0.0015)
 ```
+
+Note that the following functions don't need to be added as handlers in `load_triggers()`:
+* `tower_init`
+* `on_tower_details`
+* `on_create`
 
 # getUnit()
 
@@ -111,13 +133,13 @@ In original API, Tower and Creep classes have `getUnit()` method. It returns the
 
 # Add specials modifiers
 
-Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section but not defined in any way in trigger scripts. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then define the modifier in tower's _tower_init() method.
+Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section but not defined in any way in trigger scripts. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then define the modifier in tower's tower_init() method.
 
 
 For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
 
 ```javascript
-func _tower_init():
+func tower_init():
     var specials_modifier: Modifier = Modifier.new()
     specials_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, 0.3, 0.01)
     add_modifier(specials_modifier)
@@ -182,11 +204,19 @@ When translating scripts with logic like this, you can translate it without chan
 For example, here's the script for Haunted Rubble translated to godot API:
 
 ```javascript
-func _tower_init():
-    var on_attack_buff: Buff = TriggersBuff.new()
-    on_attack_buff.add_event_handler(Buff.EventType.ATTACK, self, "on_attack", 1.0, 0.0)
-    on_attack_buff.apply_to_unit_permanent(self, self, 0, false)
 
+var velex_slow: BuffType
+
+func load_triggers(triggers_buff_type: BuffType):
+    triggers_buff_type.add_event_handler(Buff.EventType.ATTACK, self, "on_attack", 1.0, 0.0)
+
+func tower_init():
+    velex_slow = BuffType.new("velex_slow", 0, 0, false)
+    var slow: Modifier = Modifier.new()
+    slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
+    velex_slow.set_buff_icon("@@0@@")
+    velex_slow.set_buff_modifier(slow)
+    velex_slow.set_stacking_group("velex_slow1")
 
 func on_attack(event: Event):
     var tower: Unit = self
@@ -200,13 +230,6 @@ func on_attack(event: Event):
         calc = tower.calc_chance(0.15 + tower.get_level() * 0.0015)
 
     if calc == true:
-        var atrophy: Buff = Buff.new("velex_slow", 0, 0, false)
-        var slow: Modifier = Modifier.new()
-        slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
-        atrophy.set_buff_icon("@@0@@")
-        atrophy.set_buff_modifier(slow)
-        atrophy.set_stacking_group("velex_slow1")
-
         atrophy.apply_custom_timed(tower, mob, int(0.15 * 1000), 5.0)
 ```
 
@@ -310,11 +333,6 @@ You also need to do this for any other saved object that could've disappeared du
 
 # Effect functions
 
-|Original|Godot|
-|---------|--------|
-|Effect(id).destroy()|Effect.destroy_effect(id)|
-|Effect(id).noDeathAnimation()|Effect.no_death_animation(id)|
-
 Instead of using `.mdl` paths, use paths to effect scenes:
 
 ```javascript
@@ -324,11 +342,3 @@ Effect.create_simple_at_unit("res://Scenes/Effects/BoltImpact.tscn", creep)
 ```
 
 Check before using an effect path, it may not be implemented.
-
-# Misc functions
-
-|Original|Godot|
-|---------|--------|
-| `RMaxBJ(a, b)` | `max(a, b)` |
-| `R2I(x)` | `int(x)` |
-| `TriggerSleepAction(time)` | `await get_tree().create_timer(time).timeout` |
