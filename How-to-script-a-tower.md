@@ -4,8 +4,8 @@ Follow these steps to understand what the tower does:
 
 1. Find your tower on this website: https://interactive.youtd.best/towers/
 2. Read the specials and spells section.
-3. Press on the "Toggle Triggers" button to open the triggers section. Some towers do not have this.
-4. Press again on individual triggers to see contents.
+3. Press on the "Toggle Triggers" button to see tower's script. Not all towers have this.
+4. Press again on invidiual sections to see contents.
 5. Look at existing scripts for towers that are similar to the tower you are scripting.
 6. Translate the description of specials and the scripts in triggers section into your tower script.
 
@@ -69,11 +69,11 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 # Things that are not shown in original scripts
 
 
-## Specials modifiers
+## Specials
 
-Towers can have "Specials" modifiers, which are displayed on the website under "Specials" section in text form. To add such modifiers in godot API you should read the modifier description and figure out what is the modification type, value and level add. Then add modifications in `load_specials()`.
+Towers can have special properties which are displayed in the "Specials" section on the youtd website. These properties are only described in text, there's no code for them in original scripts.
 
-For example, here's how you would add a specials modifier for "+30% dmg to masses (+1%/lvl)":
+Here's an example of how to add a special "+30% dmg to masses (+1%/lvl)":
 
 ```javascript
 func load_specials():
@@ -82,12 +82,21 @@ func load_specials():
     add_modifier(modifier)
 ```
 
+Some specials do not involve modifiers. To implement them, call these functions inside `load_specials()`:
 
-## Triggers
+|Original|Godot|
+|---------|--------|
+| Splash Attack: 600 AoE: 10% damage | `_set_attack_style_splash({600, 0.10})` |
+| Bounce attack: 2 targets, -10% damage per bounce | `_set_attack_style_bounce(2, 0.10)` |
+| This tower attacks 4 targets at once | `_set_target_count(4)` |
 
-Towers can have "Triggers". These are functions that act as handlers for events that happen to the unit. Triggers are displayed on the youtd website as toggleable sections under the tower, for example "On Damage", "On Attack", etc. To translate these triggers, you also need to add them to the tower in the `load_triggers()` function.
 
-For example, here's how you would add an "On Level up" event handler:
+
+## Adding triggers
+
+Some towers have "triggers" with names like "On Damage", "On Kill". Before implementing the trigger function, you need to add it to the tower.
+
+Here's an example of how you would add an "On Level up" trigger:
 
 ```javascript
 func load_triggers(triggers: BuffType):
@@ -97,7 +106,7 @@ func on_level_up():
 #   event handler code here
 ```
 
-For "damage", "damaged", "attack" and "attacked" events you will need to define chance parameters. You can see chance parameters on the website in this format:
+For "On Damage" and "On Attack" triggers you will also need to define chance parameters. You can see chance parameters on the website in this format:
 
 `ONDAMAGE_chance: 0.008    ONDAMAGE_chanceLevelAdd: 0.0015`
 
