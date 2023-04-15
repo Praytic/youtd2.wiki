@@ -398,3 +398,10 @@ This is not possible in godot engine because you can't call functions on invalid
 `is_instance_valid(creep)`
 
 You also need to do this for any other saved object that could've disappeared during sleep.
+
+## Missing functions
+
+These functions weren't ported and should be skipped during translation:
+
+* ProjectileType.enableFreeRotation()
+* AddUnitAnimationProperties()
