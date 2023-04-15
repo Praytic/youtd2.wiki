@@ -403,5 +403,5 @@ You also need to do this for any other saved object that could've disappeared du
 
 These functions weren't ported and should be skipped during translation:
 
-* ProjectileType.enableFreeRotation()
-* AddUnitAnimationProperties()
+* `ProjectileType.enableFreeRotation()`
+* `AddUnitAnimationProperties()`
