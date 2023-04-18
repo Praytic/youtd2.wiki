@@ -1,5 +1,19 @@
 This is a collection of "proofs" for how some weird event stuff works. There is no information about this in the original API documentation so need to guess by looking at tower and item scripts.
 
+# Buff cleanup event should be the last event
+
+There's a tower called "Broken Circle of Wind" that applies a debuff to a creep and when the debuff expires, it deals AOE damage. This is done inside the cleanup event handler. If we don't enforce cleanup event being the last event, buggy situations like this can happen:
+
+1. Debuff expires
+2. Cleanup event gets triggers
+3. Inside cleanup event handler, tower deals AOE damage to creeps
+4. Tower kills the creep that has the debuff
+5. Cleanup event gets triggered a second time!
+
+Cleanup event getting triggered more than once is a problem because some cleanup event handlers free resources. For example, the CbStun buff destroy's the stun effect inside it's cleanup event handler.
+
+Therefore, it's logical to enforce a rule that after the cleanup event is triggered, no other events are triggered in the buff. This is done by setting a flag.
+
 # Damage event
 
 When should damage event be emitted? Naive answer is "every time the tower deals damage" but that conflicts with many tower scripts.
