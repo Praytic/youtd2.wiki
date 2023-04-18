@@ -2,11 +2,13 @@ This is a collection of "proofs" for how some weird event stuff works. There is 
 
 # Buffs
 
-## Stuff
+## Buffs without casters
 
-* When tower is sold or upgraded, the buffs it casted stay active until normal expiration
-* Buff whose caster doesn't exist deals no damage
-* When tower gets upgraded, it loses it's previous buffs
+* When a tower is sold or upgraded, the buffs it casted stay active until normal expiration
+* Buff event handlers can still use the caster object and call functions on it but it does nothing
+* So buffs without casts deal no damage for example
+* Buffs that modify properties still function though
+
 
 ## Cleanup event should be the last event
 
