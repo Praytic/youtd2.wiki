@@ -1,6 +1,14 @@
 This is a collection of "proofs" for how some weird event stuff works. There is no information about this in the original API documentation so need to guess by looking at tower and item scripts.
 
-# Buff cleanup event should be the last event
+# Buffs
+
+## Stuff
+
+* When tower is sold or upgraded, the buffs it casted stay active until normal expiration
+* Buff whose caster doesn't exist deals no damage
+* When tower gets upgraded, it loses it's previous buffs
+
+## Cleanup event should be the last event
 
 There's a tower called "Broken Circle of Wind" that applies a debuff to a creep and when the debuff expires, it deals AOE damage. This is done inside the cleanup event handler. If we don't enforce cleanup event being the last event, buggy situations like this can happen:
 
