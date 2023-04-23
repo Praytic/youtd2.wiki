@@ -405,3 +405,29 @@ These functions weren't ported and should be skipped during translation:
 
 * `ProjectileType.enableFreeRotation()`
 * `AddUnitAnimationProperties()`
+
+## Buff tooltips
+
+To define a buff tooltip, you need to call `set_buff_tooltip()` on the buff type, inside the tower script. For example:
+
+```javascript
+func tower_init():
+	example_buff_type= BuffType.new("example_buff_type", 0, 0, false)
+	example_buff_type.set_buff_tooltip("Buff name\nThis an example description of the buff type.")
+```
+
+Note that the youtd website doesn't contain text for buff tooltips, so you'll have to make them up yourself.
+
+## Buff icons
+
+In original tower scripts, you will see calls like this:
+
+```javascript
+	call buff_type.setBuffIcon("@@0@@")
+```
+
+This means that buff icon will be "0", where 0 is the index of the icon in the wc3 object editor. To translate this to a godot tower script, you will need to find a fitting buff icon png file in the "Assets/Buffs" folder and replace the "@@0@@" with the path to that image, like this:
+
+```javascript
+	buff_type.set_buff_icon("res://Assets/Buffs/example_buff.png")
+```
