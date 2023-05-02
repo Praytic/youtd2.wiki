@@ -382,7 +382,7 @@ And here is the reworked script that can be used by all tiers of the tower famil
 
 ```javascript
 
-func _get_tier_stats() -> Dictionary:
+func get_tier_stats() -> Dictionary:
     return {
         1: {instant_kill_chance = 0.10},
         2: {instant_kill_chance = 0.20},
@@ -402,7 +402,7 @@ func on_damage(event: Event):
 
 (Note that code for adding on_damage() event handler was omitted for clarity)
 
-You put the value that is different for each tier into a Dictionary and place it in `_get_tier_stats()`. That function is called by the base class Tower and stores the stats for current tier in `_stats` variable. Back in the tower script, you can access stats for current tier in `_stats`. Each tower tier will use the same script but will get it's own version of `_stats`.
+You put the value that is different for each tier into a Dictionary and place it in `get_tier_stats()`. That function is called by the base class Tower and stores the stats for current tier in `_stats` variable. Back in the tower script, you can access stats for current tier in `_stats`. Each tower tier will use the same script but will get it's own version of `_stats`.
 
 ## Checking for instance validity after sleep action
 
