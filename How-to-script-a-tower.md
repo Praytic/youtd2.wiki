@@ -43,9 +43,9 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 
 |Original|Godot|
 |---------|--------|
-| `call buffType.addEventOnLevelUp(handler_function)` | `buff_type.add_event_on_level_up(handler_object, handler_function)`|
-| `call buffType.addPeriodicEvent(handler_function, period)` | `buff_type.add_event_handler_periodic(handler_object, handler_function, period)` |
-| `call buffType.addEventOnUnitComesInRange(handler_function, radius, target_type)` | `buff_type.add_event_handler_unit_comes_in_range(handler_object, handler_function, radius, target_type)` |
+| `call buffType.addEventOnLevelUp(handler_function)` | `buff_type.add_event_on_level_up(handler_function)`|
+| `call buffType.addPeriodicEvent(handler_function, period)` | `buff_type.add_event_handler_periodic(handler_function, period)` |
+| `call buffType.addEventOnUnitComesInRange(handler_function, radius, target_type)` | `buff_type.add_event_handler_unit_comes_in_range(handler_function, radius, target_type)` |
 
 
 ## Effects
@@ -100,7 +100,7 @@ Here's an example of how you would add an "On Level up" trigger:
 
 ```javascript
 func load_triggers(triggers: BuffType):
-    triggers.add_event_on_level_up(self, "on_level_up")
+    triggers.add_event_on_level_up(on_level_up)
 
 func on_level_up():
 #   event handler code here
@@ -114,7 +114,7 @@ Use these value like this:
 
 ```javascript
 func load_triggers(triggers: BuffType):
-    triggers.add_event_on_damage(self, "on_damage", 0.008, 0.0015)
+    triggers.add_event_on_damage(on_damage, 0.008, 0.0015)
 ```
 
 Note that the following functions don't need to be added as handlers in `load_triggers()`:
@@ -181,7 +181,7 @@ func load_specials():
     add_modifier(modifier)
 
 func load_triggers(triggers: BuffType):
-    triggers.add_event_on_damage(self, "on_damage", 1.0, 0.0)
+    triggers.add_event_on_damage(on_damage, 1.0, 0.0)
 
 func example_buff_periodic(event: Event):
     var b: Buff = event.get_buff()
@@ -196,7 +196,7 @@ func tower_init():
 
     example_buff = BuffType.new("example_buff", 6, 0, false)
     example_buff.set_buff_icon("@@0@@")
-    example_buff.add_periodic_event(self, "example_buff_periodic", 1)
+    example_buff.add_periodic_event(example_buff_periodic, 1)
     example_buff.set_buff_modifier(modifier)
 
 func on_damage(event: Event):
@@ -276,7 +276,7 @@ For example, here's the script for Haunted Rubble translated to godot API:
 var velex_slow: BuffType
 
 func load_triggers(triggers_buff_type: BuffType):
-    triggers_buff_type.add_event_handler(Buff.EventType.ATTACK, self, "on_attack", 1.0, 0.0)
+    triggers_buff_type.add_event_on_attack(on_attack, 1.0, 0.0)
 
 func tower_init():
     velex_slow = BuffType.new("velex_slow", 0, 0, false)
