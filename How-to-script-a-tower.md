@@ -123,6 +123,27 @@ Note that the following functions don't need to be added as handlers in `load_tr
 * `onCreate`
 
 
+## Tooltip
+
+Tooltip texts are available on the website but they are displayed in their final text form. To define tower tooltips in script, implement the `get_extra_tooltip_text()` function:
+
+```javascript
+func get_extra_tooltip_text() -> String:
+    var damage: String = String.num(_stats.damage * 100, 2)
+    var damage_add: String = String.num(_stats.damage_add * 100, 2)
+
+    var text: String = ""
+
+    text += "[color=GOLD]Banish[/color]\n"
+    text += "Magic, undead and nature creeps damaged by this tower suffer an additional %s%% of that damage as spelldamage.\n" % damage
+    text += "[color=ORANGE]Level Bonus:[/color]\n"
+    text += "+%s%% damage" % damage_add
+
+    return text
+```
+
+Note that you need to figure out how to convert values in `_stats` to numbers in the tooltip text and where to place them.
+
 # Example translation
 
 Here's an example translation of a tower that uses all of the main features.
