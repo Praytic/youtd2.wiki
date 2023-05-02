@@ -413,7 +413,11 @@ To define a buff tooltip, you need to call `set_buff_tooltip()` on the buff type
 ```javascript
 func tower_init():
 	example_buff_type= BuffType.new("example_buff_type", 0, 0, false)
-	example_buff_type.set_buff_tooltip("Buff name\nThis an example description of the buff type.")
+
+	var tooltip: String = ""
+	tooltip += "Buff name\n"
+	tooltip += "This an example description of the buff type."
+	example_buff_type.set_buff_tooltip(tooltip)
 ```
 
 Note that the youtd website doesn't contain text for buff tooltips, so you'll have to make them up yourself.
