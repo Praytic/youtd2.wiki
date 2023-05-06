@@ -28,7 +28,7 @@ Most of the functions have the same names in godot API, but with `camelCase` cha
 
 |Original|Godot|
 |---------|--------|
-| `set buff_type = BuffType.create(time, timeLevelAdd, false)` | `var buff_type: BuffType = BuffType.new("example_buff", time, time_level_add, false)`|
+| `set buff_type = BuffType.create(time, timeLevelAdd, false)` | `var buff_type: BuffType = BuffType.new("example_buff", time, time_level_add, false, self)`|
 | `local Modifier example_modifier = Modifier.create()` | `var example_modifier: Modifier = Modifier.new()`|
 | `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, value, value_add)`|
 | `call buff_type.setBuffModifier(example_modifier)` | `buff_type.set_buff_modifier(example_modifier)` |
@@ -216,7 +216,7 @@ func tower_init():
     var modifier: Modifier = Modifier.new()
     modifier.add_modification(Modification.Type.MOD_SPELL_DAMAGE_RECEIVED, 0.02, 0.01)
 
-    example_buff = BuffType.new("example_buff", 6, 0, false)
+    example_buff = BuffType.new("example_buff", 6, 0, false, self)
     example_buff.set_buff_icon("@@0@@")
     example_buff.add_periodic_event(example_buff_periodic, 1)
     example_buff.set_buff_modifier(modifier)
@@ -301,7 +301,7 @@ func load_triggers(triggers_buff_type: BuffType):
     triggers_buff_type.add_event_on_attack(on_attack, 1.0, 0.0)
 
 func tower_init():
-    velex_slow = BuffType.new("velex_slow", 0, 0, false)
+    velex_slow = BuffType.new("velex_slow", 0, 0, false, self)
     var slow: Modifier = Modifier.new()
     slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
     velex_slow.set_buff_icon("@@0@@")
@@ -418,7 +418,7 @@ To define a buff tooltip, you need to call `set_buff_tooltip()` on the buff type
 
 ```javascript
 func tower_init():
-	example_buff_type= BuffType.new("example_buff_type", 0, 0, false)
+	example_buff_type= BuffType.new("example_buff_type", 0, 0, false, self)
 
 	var tooltip: String = ""
 	tooltip += "Buff name\n"
