@@ -441,3 +441,39 @@ This means that buff icon will be "0", where 0 is the index of the icon in the w
 ```javascript
 	buff_type.set_buff_icon("res://Assets/Buffs/example_buff.png")
 ```
+
+## Saving object id's
+
+In tower scripts you sometimes need to save object id's:
+
+```javascript
+	set buff.userInt = tower.getUID()
+```
+
+In Godot you need to use the get_instance_id() function instead.
+
+```javascript
+	buff.user_int = tower.get_instance_id()
+```
+
+## Saving object references
+
+In JASS, it is possible to save and get object references to an int variable, like this:
+
+```javascript
+	set buff.userInt = tower
+	...
+	local Tower tower = buff.userInt
+```
+
+This is not supported in Godot but you can achieve the same result by saving the object id and getting it later using the instance_from_id() function. Note that you should also check that the resulting object is valid.
+
+```javascript
+	buff.user_int = tower.get_instance_id()
+	...
+	local Tower tower = instance_from_id(buff.userInt)
+
+	if tower == null:
+		push_error("Tower is null")
+		return
+```
