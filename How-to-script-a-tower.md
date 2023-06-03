@@ -111,11 +111,14 @@ For "On Damage" and "On Attack" triggers you will also need to define chance par
 
 `ONDAMAGE_chance: 0.008    ONDAMAGE_chanceLevelAdd: 0.0015`
 
-Use these value like this:
+Add this to the event handler to implement chances:
 
 ```javascript
-func load_triggers(triggers: BuffType):
-    triggers.add_event_on_damage(on_damage, 0.008, 0.0015)
+func on_damage(event: Event):
+	var tower: Tower = self
+
+	if !tower.calc_chance(0.008 + tower.get_level() * 0.0015):
+		return
 ```
 
 Note that the following functions don't need to be added as handlers in `load_triggers()`:
@@ -203,7 +206,7 @@ func load_specials():
     add_modifier(modifier)
 
 func load_triggers(triggers: BuffType):
-    triggers.add_event_on_damage(on_damage, 1.0, 0.0)
+    triggers.add_event_on_damage(on_damage)
 
 func example_buff_periodic(event: Event):
     var b: Buff = event.get_buff()
