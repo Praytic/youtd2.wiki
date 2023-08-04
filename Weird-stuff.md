@@ -1,4 +1,4 @@
-This is a collection of "proofs" for how some weird event stuff works. There is no information about this in the original API documentation so need to guess by looking at tower and item scripts.
+This is a collection of "proofs" for how some weird event stuff works in the original game (not the game in this repo!). There is no information about this in the original API documentation so need to guess by looking at tower and item scripts.
 
 # Buffs
 
