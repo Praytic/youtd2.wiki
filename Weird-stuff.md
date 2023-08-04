@@ -9,7 +9,7 @@ This is a collection of "proofs" for how some weird event stuff works in the ori
 * So buffs without casts deal no damage for example
 * Buffs that modify properties still function though
 
-NOTE: in youtd2 this is implemented differently. Buffs are removed when any of the objects which implement their handlers are removed from the game. For example, if a tower applies a debuff on a creep and the tower script contains a periodic event handler for that debuff, then when the tower is sold, the debuff will disappear from the creep.
+NOTE: in youtd2 this is implemented differently. Buffs are removed when any of the objects which implement their handlers are removed from the game. For example, if a tower applies a debuff on a creep and the tower script contains a periodic event handler for that debuff, then when the tower is sold, the debuff will disappear from the creep. This implementation was chosen because there's no way for event handlers implemented in tower script to continue working after the tower object is removed.
 
 
 ## Cleanup event should be the last event
