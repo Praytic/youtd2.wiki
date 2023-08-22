@@ -12,60 +12,15 @@ Follow these steps to understand what the tower does:
 
 # API differences
 
-Most of the functions have the same names in godot API, but with `camelCase` changed to `snake_case`. Some functions have different paramaters. See below for comparison.
+Almost all of the functions in JASS have been reimplemented in the youtd2 engine but they have different names. The name of the JASS function is included in comments above functions, like this:
 
+```javascript
+# NOTE: fooBar() in JASS
+func foo_bar(event: Event):
+    ...
+```
 
-## Built-in tower functions
-
-|Original|Godot|
-|---------|--------|
-| `init` | `tower_init` |
-| `onTowerDetails` | `on_tower_details` |
-| `onCreate` | `on_create` |
-
-
-## BuffTypes and Modifiers
-
-|Original|Godot|
-|---------|--------|
-| `set buff_type = BuffType.create(time, timeLevelAdd, false)` | `var buff_type: BuffType = BuffType.new("example_buff", time, time_level_add, false, self)`|
-| `local Modifier example_modifier = Modifier.create()` | `var example_modifier: Modifier = Modifier.new()`|
-| `call example_modifier.addModification(MOD_DMG_TO_MASS, value, value_add)` | `example_modifier.add_modification(Modification.Type.MOD_DMG_TO_MASS, value, value_add)`|
-| `call buff_type.setBuffModifier(example_modifier)` | `buff_type.set_buff_modifier(example_modifier)` |
-| `call buff_type.apply(tower, target, level)` | `buff_type.apply(tower, target, level)` |
-| `call buff_type.applyCustomTimed(tower, target, level, time)` | `buff_type.apply_custom_timed(tower, target, level, time)`|
-| `call buff_type.applyCustomPower(tower, target, level)` | `buff_type.apply_custom_power(tower, target, level)`|
-| `call buff_type.applyOnlyTimed(tower, target, time)` | `buff_type.apply_only_timed(tower, target, time)`|
-| `call buff_type.applyAdvanced(tower, target, level, power, time)` | `buff_type.apply_advanced(tower, target, level, power, time)`|
-
-
-## Events
-
-|Original|Godot|
-|---------|--------|
-| `call buffType.addEventOnLevelUp(handler_function)` | `buff_type.add_event_on_level_up(handler_function)`|
-| `call buffType.addPeriodicEvent(handler_function, period)` | `buff_type.add_event_handler_periodic(handler_function, period)` |
-| `call buffType.addEventOnUnitComesInRange(handler_function, radius, target_type)` | `buff_type.add_event_handler_unit_comes_in_range(handler_function, radius, target_type)` |
-
-
-## Effects
-
-|Original|Godot|
-|---------|--------|
-| `Effect(id).destroy()` | `Effect.destroy_effect(id)` |
-| `Effect(id).noDeathAnimation()` | `Effect.no_death_animation(id)` |
-
-
-## Misc
-
-|Original|Godot|
-|---------|--------|
-| `RMaxBJ(a, b)` | `max(a, b)` |
-| `R2I(x)` | `int(x)` |
-| `TriggerSleepAction(time)` | `await get_tree().create_timer(time).timeout` |
-| `getOwner()` | `getOwner` (`get_owner()` should not be used, it's reserved by godot) |
-| `unit.getUID()` | `Utils.getUID(unit)` |
-
+When translating JASS scripts, search for JASS function names to find the corresponding youtd2 function.
 
 # Things that are not shown in original scripts
 
@@ -115,10 +70,10 @@ Add this to the event handler to implement chances:
 
 ```javascript
 func on_damage(event: Event):
-	var tower: Tower = self
+    var tower: Tower = self
 
-	if !tower.calc_chance(0.008 + tower.get_level() * 0.0015):
-		return
+    if !tower.calc_chance(0.008 + tower.get_level() * 0.0015):
+        return
 ```
 
 Note that the following functions don't need to be added as handlers in `load_triggers()`:
@@ -421,12 +376,12 @@ To define a buff tooltip, you need to call `set_buff_tooltip()` on the buff type
 
 ```javascript
 func tower_init():
-	example_buff_type= BuffType.new("example_buff_type", 0, 0, false, self)
+    example_buff_type= BuffType.new("example_buff_type", 0, 0, false, self)
 
-	var tooltip: String = ""
-	tooltip += "Buff name\n"
-	tooltip += "This an example description of the buff type."
-	example_buff_type.set_buff_tooltip(tooltip)
+    var tooltip: String = ""
+    tooltip += "Buff name\n"
+    tooltip += "This an example description of the buff type."
+    example_buff_type.set_buff_tooltip(tooltip)
 ```
 
 Note that the youtd website doesn't contain text for buff tooltips, so you'll have to make them up yourself.
@@ -436,13 +391,13 @@ Note that the youtd website doesn't contain text for buff tooltips, so you'll ha
 In original tower scripts, you will see calls like this:
 
 ```javascript
-	call buff_type.setBuffIcon("@@0@@")
+    call buff_type.setBuffIcon("@@0@@")
 ```
 
 This means that buff icon will be "0", where 0 is the index of the icon in the wc3 object editor. To translate this to a godot tower script, you will need to find a fitting buff icon png file in the "Assets/Buffs" folder and replace the "@@0@@" with the path to that image, like this:
 
 ```javascript
-	buff_type.set_buff_icon("res://Assets/Buffs/example_buff.png")
+    buff_type.set_buff_icon("res://Assets/Buffs/example_buff.png")
 ```
 
 ## Saving object id's
@@ -450,13 +405,13 @@ This means that buff icon will be "0", where 0 is the index of the icon in the w
 In tower scripts you sometimes need to save object id's:
 
 ```javascript
-	set buff.userInt = tower.getUID()
+    set buff.userInt = tower.getUID()
 ```
 
 In Godot you need to use the get_instance_id() function instead.
 
 ```javascript
-	buff.user_int = tower.get_instance_id()
+    buff.user_int = tower.get_instance_id()
 ```
 
 ## Saving object references
@@ -464,19 +419,19 @@ In Godot you need to use the get_instance_id() function instead.
 In JASS, it is possible to save and get object references to an int variable, like this:
 
 ```javascript
-	set buff.userInt = tower
-	...
-	local Tower tower = buff.userInt
+    set buff.userInt = tower
+    ...
+    local Tower tower = buff.userInt
 ```
 
 This is not supported in Godot but you can achieve the same result by saving the object id and getting it later using the instance_from_id() function. Note that you should also check that the resulting object is valid.
 
 ```javascript
-	buff.user_int = tower.get_instance_id()
-	...
-	local Tower tower = instance_from_id(buff.userInt)
+    buff.user_int = tower.get_instance_id()
+    ...
+    local Tower tower = instance_from_id(buff.userInt)
 
-	if tower == null:
-		push_error("Tower is null")
-		return
+    if tower == null:
+        push_error("Tower is null")
+        return
 ```
