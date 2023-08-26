@@ -12,15 +12,17 @@ Follow these steps to understand what the tower does:
 
 # API differences
 
-Almost all of the functions in JASS have been reimplemented in the youtd2 engine but they have different names. The name of the JASS function is included in comments above functions, like this:
+Note that functions in the Godot engine have different names than the JASS engine. Each Godot function has a comment about it with the name of the JASS function which it implements. To translate a JASS function to a Godot function, search in all files for the JASS function name. Search results will point you to the Godot function which you should use.
+
+For example, to translate `doAttackDamage`, you would search for `doAttackDamage` and find this: 
 
 ```javascript
-# NOTE: fooBar() in JASS
-func foo_bar(event: Event):
+# NOTE: unit.doAttackDamage() in JASS
+func do_attack_damage(target: Unit, damage_base: float, crit_ratio: float):
     ...
 ```
 
-When translating JASS scripts, search for JASS function names to find the corresponding youtd2 function.
+This means that in the translated script you should replace all instances of `doAttackDamage` with `do_attack_damage`.
 
 # Things that are not shown in original scripts
 
