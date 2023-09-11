@@ -1,3 +1,5 @@
+These are id values for modifications as defined in original JASS engine. Not used in any way in youtd2 engine but useful as a reference.
+
 |Modification|id|
 |-|-|
 |MOD_ARMOR|74|
