@@ -30,7 +30,7 @@ Therefore, it's logical to enforce a rule that after the cleanup event is trigge
 
 When should damage event be emitted? Naive answer is "every time the tower deals damage" but that conflicts with many tower scripts.
 
-## Damage event SHOULTD NOT be emitted recursively from damage event handler
+## Damage event SHOULD NOT be emitted recursively from damage event handler
 
 See "Star Gazer" tower.
 
