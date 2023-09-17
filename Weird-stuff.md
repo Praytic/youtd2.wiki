@@ -30,6 +30,13 @@ Therefore, it's logical to enforce a rule that after the cleanup event is trigge
 
 When should damage event be emitted? Naive answer is "every time the tower deals damage" but that conflicts with many tower scripts.
 
+## Damage event SHOULD NOT be emitted from doSpellDamage().
+See "Tentacle Spawn" tower.
+
+The tentacle has a 25% chance to rend a target, making it suffer 3% increased spell damage and dealing 20 spell damage per second for 6 seconds. Does not stack.
+
+Periodic damage effect is implemented as a debuff that's applied when the tower damages a target. Periodic damage does the damage to the target using doSpellDamage(). If doSpellDamage() were to emit the damage event then the damage caused by the debuf would be able to trigger a new application of the debuff. A debuff being able to refresh itself is not the correct behavior, therefore doSpellDamage() shouldn't emit damage events.
+
 ## Damage event SHOULD NOT be emitted recursively from damage event handler
 
 See "Star Gazer" tower.
