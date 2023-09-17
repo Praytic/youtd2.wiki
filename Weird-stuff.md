@@ -31,6 +31,7 @@ Therefore, it's logical to enforce a rule that after the cleanup event is trigge
 When should damage event be emitted? Naive answer is "every time the tower deals damage" but that conflicts with many tower scripts.
 
 ## Damage event SHOULD NOT be emitted from doSpellDamage().
+
 See "Tentacle Spawn" tower.
 
 The tentacle has a 25% chance to rend a target, making it suffer 3% increased spell damage and dealing 20 spell damage per second for 6 seconds. Does not stack.
