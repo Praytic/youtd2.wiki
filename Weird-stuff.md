@@ -26,26 +26,6 @@ Cleanup event getting triggered more than once is a problem because some cleanup
 
 Therefore, it's logical to enforce a rule that after the cleanup event is triggered, no other events are triggered in the buff. This is done by setting a flag.
 
-# Damage event
-
-When should damage event be emitted? Naive answer is "every time the tower deals damage" but that conflicts with many tower scripts.
-
-## Damage event SHOULD NOT be emitted from doSpellDamage().
-
-See "Tentacle Spawn" tower.
-
-The tentacle has a 25% chance to rend a target, making it suffer 3% increased spell damage and dealing 20 spell damage per second for 6 seconds. Does not stack.
-
-Periodic damage effect is implemented as a debuff that's applied when the tower damages a target. Periodic damage does the damage to the target using doSpellDamage(). If doSpellDamage() were to emit the damage event then the damage caused by the debuf would be able to trigger a new application of the debuff. A debuff being able to refresh itself is not the correct behavior, therefore doSpellDamage() shouldn't emit damage events.
-
-## Damage event SHOULD NOT be emitted recursively from damage event handler
-
-See "Star Gazer" tower.
-
-> This tower deals an additional amount of spell damage to its target equal to 100% of its attack damage. If the creep is immune this damage is dealt as energy damage equal to 80% of its attack damage not affected by level bonus.
-
-This tower has a damage event handler which calls doAttackDamage() for some immune targets. Damage event handler has 100% chance. If the damage event handler could recursively emit more damage events, then this would cause infinite recursion for this tower.
-
 # Event.isMainTarget()
 
 ## Event.isMainTarget() should be true for main tower attacks.
@@ -70,24 +50,3 @@ Used with significance only in damaged event handlers, there it matters where it
 `if Event.isSpellDamage() then stop event handler`
 
 Meaning that can set it to false for all damage events.
-
-# Autocast.buff_type
-
-Description from engine doc:
-
-<blockquote>
-AUTOCAST_buffType is the buff type of the buff, that this autocast will apply onto units. You must enter your used BuffType here for two reasons:
-First, the tower uses this buff type to check if a unit already has the buff. If it has, it will target another unit instead. Second, if you leave the event handler "onAutocast" totally empty, but state a buff type
-here, then the autocast will automatically apply this buff onto the targeted unit using the towers level as buff power and buff level.
-If the only thing your autocast does is applying the buff onto the target, then do it like this. Leave the handler empty. The enigne will apply the buff for you (which is a bit more performant than calling the
-autocast handler which then applies the buff). However, if your spell does something else in addition to casting this buff, you have to use the autocast handler and apply the buff yourself. If the autocasthandler
-is not completely emtpy, the engine won't apply the buff for you.
-But even if you apply the buff by yourself, state its buff type here, so the engine will do the check if the target already has the buff.
-If you want to cast your buff by yourself and want that the tower also casts it onto units that already have it, then set AUTOCAST_buffType to 0, then the engine will not check if the unit already has the buff
-</blockquote>
-
-"If target unit already has the buff type, autocast will target another unit". What about autocast that uses the target of tower's attacks? Which target will it switch to?
-Tested this with "Small Frost Fire" tower by building 3 of them. That tower deals debuffs to units in radius around main target. What you would expect is that towers would shoot at a group of mobs, apply the debuff and then switch to the next group that doesn't have the debuff yet. That didn't happen, autocast kept casting on targets that already had the debuff until they went out of range.
-
-Maybe this feature only works for aoe autocasts.
-
