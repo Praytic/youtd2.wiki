@@ -251,6 +251,8 @@ Here are all of the reasons:
 
 When translating scripts with logic like this, you can translate it without changes because all of the related functions accept same parameters as in the original API.
 
+In addition, you *MUST* translate code like this without changes. This style of buff code is necessary for correct behavior of buffs when buffs are applied by towers which are in the same family but have tiers/levels.
+
 For example, here's the script for Haunted Rubble translated to godot API:
 
 ```javascript
