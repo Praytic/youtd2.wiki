@@ -43,6 +43,6 @@ Add 500MB base VRAM usage and total, final VRAM usage for the whole game is arou
 
 # Summary
 
-* Binary size = +0.6GB
+* Binary size = +0.5GB
 * Load time = no effect
 * VRAM = +0.5GB
