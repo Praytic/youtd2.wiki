@@ -25,6 +25,7 @@ Frame count per tower = 60 frames
 # Test
 I created 500 duplicate spritesheets based on existing "boss stun" animation. Each spritesheet has 56 frames which is close enough to 60 frames. 
 Note that each frame is 140x140 and currently some tower sprites are 300x300, so this test is a *lower bound*.
+
 ![2024-01-12 07_39_46-Window](https://github.com/Praytic/youtd2/assets/13269470/42d7fd43-56f4-4f41-b66b-a27cc1bab3e6)
 
 Effect on load time = no change
@@ -42,6 +43,7 @@ So all 500 tower animations will never be loaded in VRAM.
 Let's say player builds about 100 towers over the course of the game, including upgrades.
 
 VRAM consumption per tower is around 5MB:
+
 ![2024-01-12 07_53_46-Window](https://github.com/Praytic/youtd2/assets/13269470/bd096a52-c2c1-46fd-a123-66fc5f74df44)
 ![2024-01-12 08_02_25-Window](https://github.com/Praytic/youtd2/assets/13269470/336b0e40-8999-42c7-9b1f-7115ec66a398)
 
