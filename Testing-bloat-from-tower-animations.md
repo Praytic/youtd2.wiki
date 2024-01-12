@@ -43,6 +43,8 @@ Add 500MB base VRAM usage and total, final VRAM usage for the whole game is arou
 
 # Summary
 
+Note that these results assume that tower animations have been properly packed. You can expect unpacked spritesheets to worsen the bloat by 4-5 times.
+
 * Binary size = +0.5GB
 * Load time = no effect
 * VRAM = +0.5GB
