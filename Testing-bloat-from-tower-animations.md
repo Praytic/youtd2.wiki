@@ -17,7 +17,9 @@ Unique common and uncommon tower sprite count = 225
 Unique sprite count = 700 - 225 = 475 = 500 (round up for convenience)
 
 FPS for animations = 30
+
 Animation duration = 2 seconds
+
 Frame count per tower = 60 frames
 
 # Test
@@ -26,7 +28,9 @@ Note that each frame is 140x140 and currently some tower sprites are 300x300, so
 ![2024-01-12 07_39_46-Window](https://github.com/Praytic/youtd2/assets/13269470/42d7fd43-56f4-4f41-b66b-a27cc1bab3e6)
 
 Effect on load time = no change
+
 Effect on binary size = +500MB
+
 ![2024-01-12 08_14_50-Window](https://github.com/Praytic/youtd2/assets/13269470/76f8c115-a462-4bc6-9f78-754f69c5af73)
 
 
