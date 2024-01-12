@@ -23,3 +23,7 @@ Memory per frame = ~50KB
 Total memory used = 30000 * 50KB = 1500000KB = 1.5GB
 
 This means that we can expected that binary size will increase by about 1.5GB.
+
+# Correct for real spritesheet size
+
+Note that real memory size of spritesheets doesn't equal to [number of frames * frame memory size].
