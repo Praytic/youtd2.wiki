@@ -51,7 +51,7 @@ Did a rough test where I added an animation to a tower with 54 frames.
 
 So total VRAM usage from tower animations = 100 * 5MB = 500MB
 
-Add 500MB base VRAM usage and total, final VRAM usage for the whole game is around 1GB.
+Currently, the game uses 500MB VRAM usage so total VRAM usage with tower animations would be 1GB.
 
 # Summary
 
