@@ -15,31 +15,26 @@ The following steps describe how to make a tower based on an existing tower from
 
 # Create tower script
 
-1. Right click on `Scenes/Towers/Instances` and select "New Script...".
-2. Enter "Tower" in the "Inherits:" field.
-3. Script name must follow this format: "[name of first tier tower without spaces] + 1". For example: "TinyShrub1.gd".
+1. Create new script in the `Scenes/Towers/TowerBehaviors` folder.
+2. Select `TowerBehavior` as base class of the script.
+3. Name the script like this: `[name of first tier tower without spaces] + 1.gd`. For example: `TinyShrub1.gd`.
 
-The script(.gd) file is used to define tower spells and effects. Only one script is created per tower family because scripts for towers of same family do the same thing with increasing numbers for each tier. This means that one script can be defined and change values based on tower tier.
+This script file is used to define tower spells and effects. Only one script is created per tower family because scripts for towers of same family do the same thing with increasing numbers for each tier. This means that one script can be defined and change values based on tower tier.
 
-# Create tower scenes
+You can learn about writing the tower script on this page: [How to script a tower](https://github.com/Praytic/youtd-godot/wiki/How-to-script-a-tower).
 
-You don't need to do this step if the assets for the visual are not ready. If you don't create tower scenes, then the default `Tower.tscn` will be used.
+# Create tower sprite
 
-Current process is the following:
+1. Create new scene in the `Scenes/Towers/TowerSprites` folder.
+2. Select `Sprite2D` as root type of the scene.
+3. Name the scene file like this: `[name of first tier tower without spaces] + [tier number].tscn`. For example: `TinyShrub3.tscn`.
+4. Repeat for all tiers of the tower family.
 
-1. Right click on `Tower.tscn` in file panel in godot editor.
-2. Select "New Inherited Scene", a new scene inheriting from `Tower.tscn` will be created.
-3. Save the scene (Ctrl+S).
-4. Enter scene name. Scene name must follow this format: "[name of first tier tower without spaces] + [tier number]". For example: "TinyShrub3.tscn".
-5. Save in `Scenes/Towers/Instances` folder.
-6. Repeat for other towers in the family.
+You should define the following properties of the tower sprite:
+- Texture of the sprite
+- Position of the sprite
+- Scale of the sprite
 
-The scene(.tscn) file is used to setup the visuals of the tower. Here you can add sprites to define how the tower will look. Note that you should not change the script of the scene in the editor. It will be automatically set to the script you created in previous step when the tower is created.
+# Load tower in the game
 
-# Create tower visual
-
-TODO: explain how to add sprite to scene
-
-# Write tower script
-
-Read the following page: [How to script a tower](https://github.com/Praytic/youtd-godot/wiki/How-to-script-a-tower).
+Once you have finished the tower script, sprite scene and added properties, the game will load the tower automatically into the game.
