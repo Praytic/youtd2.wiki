@@ -1,28 +1,18 @@
-# Before you start
+# Introduction
 
-Follow these steps to understand what the tower does:
-
-1. Find your tower on this website: https://interactive.youtd.best/towers/
-2. Read the specials and spells section.
-3. Press on the "Toggle Triggers" button to see tower's script. Not all towers have this.
-4. Press again on invidiual sections to see contents.
-5. Look at existing scripts for towers that are similar to the tower you are scripting.
-6. Translate the description of specials and the scripts in triggers section into your tower script.
-
+This page describes the differences between tower scripts written in JASS (original game) and in Godot/GDScript (youtd2).
 
 # API differences
 
-Note that functions in the Godot engine have different names than the JASS engine. Each Godot function has a comment about it with the name of the JASS function which it implements. To translate a JASS function to a Godot function, search in all files for the JASS function name. Search results will point you to the Godot function which you should use.
+Note that functions in the Godot engine have different names than the JASS engine. Each Godot function has a comment about it with the name of the JASS function which it implements. To match a JASS function to a Godot function, search in all files for the JASS function name. Search results will point you to the Godot function which you should use.
 
-For example, to translate `doAttackDamage`, you would search for `doAttackDamage` and find this: 
+For example, to get a youtd2 alternative to `doAttackDamage`, you would search for `doAttackDamage` and find this: 
 
 ```javascript
 # NOTE: unit.doAttackDamage() in JASS
 func do_attack_damage(target: Unit, damage_base: float, crit_ratio: float):
     ...
 ```
-
-This means that in the translated script you should replace all instances of `doAttackDamage` with `do_attack_damage`.
 
 # Things that are not shown in original scripts
 
@@ -47,8 +37,6 @@ Some specials do not involve modifiers. To implement them, call these functions 
 | Splash Attack: 600 AoE: 10% damage | `_set_attack_style_splash({600, 0.10})` |
 | Bounce attack: 2 targets, -10% damage per bounce | `_set_attack_style_bounce(2, 0.10)` |
 | This tower attacks 4 targets at once | `_set_target_count(4)` |
-
-
 
 ## Adding triggers
 
@@ -86,114 +74,15 @@ Note that the following functions don't need to be added as handlers in `load_tr
 
 ## Tooltip
 
-Tooltip texts are available on the website but they are displayed in their final text form. To define tower tooltips in script, implement the `get_extra_tooltip_text()` function:
+Tooltip texts in original game were saved as plain text and all of the numbers were baked into the text.
 
-```javascript
-func get_extra_tooltip_text() -> String:
-    var damage: String = String.num(_stats.damage * 100, 2)
-    var damage_add: String = String.num(_stats.damage_add * 100, 2)
-
-    var text: String = ""
-
-    text += "[color=GOLD]Banish[/color]\n"
-    text += "Magic, undead and nature creeps damaged by this tower suffer an additional %s%% of that damage as spelldamage.\n" % damage
-    text += "[color=ORANGE]Level Bonus:[/color]\n"
-    text += "+%s%% damage" % damage_add
-
-    return text
-```
-
-Note that you need to figure out how to convert values in `_stats` to numbers in the tooltip text and where to place them.
-
-# Example translation
-
-Here's an example translation of a tower that uses all of the main features.
-
-
-## Original script
-
-```javascript
-# "Specials" section
-# +10% crit chance (+1%/lvl)
-
-# "Header" section
-
-globals
-    //@export
-    BuffType exampleBuff
-endglobals
-
-function exampleBuffPeriodic takes Buff b returns nothing
-    if not b.getBuffedUnit().isImmune() then
-        call b.getCaster().doSpellDamage(b.getBuffedUnit(), 100, b.getCaster().calcSpellCritNoBonus())
-        call SFXOnUnit("Objects\\Spawnmodels\\Human\\HumanBlood\\HumanBloodRifleman.mdl", b.getBuffedUnit().getUnit(),"chest")
-    endif
-endfunction
-
-private function init takes nothing returns nothing
-    local Modifier m = Modifier.create()
-    call m.addModification( MOD_SPELL_DAMAGE_RECEIVED, 0.02, 0.01 )
-    
-    set exampleBuff = BuffType.create( 6., 0, false)
-    call exampleBuff.setBuffIcon('@@0@@')
-    call exampleBuff.addPeriodicEvent(EventHandler.exampleBuffPeriodic,1)
-    call exampleBuff.setBuffModifier(m)
-endfunction
-
-# "On Damage" section
-# ONDAMAGE_chance: 0.25
-# ONDAMAGE_chanceLevelAdd: 0.01
-
-function onDamage takes Tower tower returns nothing
-    call exampleBuff.apply(tower, Event.getTarget(), 1)
-endfunction
-```
-
-
-## Godot script
-
-```javascript
-extends Tower
-
-var example_buff: BuffType
-
-func load_specials():
-    var modifier: Modifier = Modifier.new()
-    modifier.add_modification(Modification.Type.MOD_ATK_CRIT_CHANCE, 0.10, 0.01)
-    add_modifier(modifier)
-
-func load_triggers(triggers: BuffType):
-    triggers.add_event_on_damage(on_damage)
-
-func example_buff_periodic(event: Event):
-    var b: Buff = event.get_buff()
-
-    if !b.get_buffed_unit().is_immune():
-        b.get_caster().do_spell_damage(b.get_buffed_unit(), 100, b.get_caster().calc_spell_crit_no_bonus())
-        Utils.sfx_on_unit("Objects/Spawnmodels/Human/HumanBlood/HumanBloodRifleman.mdl", b.get_buffed_unit(), "chest")
-
-func tower_init():
-    var modifier: Modifier = Modifier.new()
-    modifier.add_modification(Modification.Type.MOD_SPELL_DAMAGE_RECEIVED, 0.02, 0.01)
-
-    example_buff = BuffType.new("example_buff", 6, 0, false, self)
-    example_buff.set_buff_icon("@@0@@")
-    example_buff.add_periodic_event(example_buff_periodic, 1)
-    example_buff.set_buff_modifier(modifier)
-
-func on_damage(event: Event):
-    var tower = self
-
-    example_buff.apply(tower, event.get_target(), 1)
-```
-
+In youtd2, the tooltip system is more complex to improve maintainability. Tower scripts contain getters for ability structs which also contain tooltips. Tooltips are generated via code and numbers are plugged into the code.
 
 # Misc
 
-
 ## getUnit()
 
-In original API, Tower and Creep classes have `getUnit()` method. It returns the unit that these classes wrap. In godot API Tower and Mob(Creep) are subclasses of Unit, so getUnit() is not needed. Whenever you encounter `tower.getUnit()` you can replace it with just `tower`.
+In original API, Tower and Creep classes have `getUnit()` method. It returns the unit that these classes wrap. In godot API Tower and Mob(Creep) are subclasses of Unit, so getUnit() is not needed.
 
 ## Buff power level pecularities
 
@@ -249,41 +138,7 @@ Here are all of the reasons:
 3) `0.15` is multiplied by `1000` because buff power levels are integers. For the same reason, modification has to use `-0.001` for the `levelAdd`, to remove multiplication by `1000`.
 4) Modification `levelAdd` is negative to make the final slow value negative. Power level can't be negative because then comparison of buff power levels would be incorrect and buff's that slowed mobs less would be considered stronger.
 
-When translating scripts with logic like this, you can translate it without changes because all of the related functions accept same parameters as in the original API.
-
-In addition, you *MUST* translate code like this without changes. This style of buff code is necessary for correct behavior of buffs when buffs are applied by towers which are in the same family but have different tiers/levels.
-
-For example, here's the script for Haunted Rubble translated to godot API:
-
-```javascript
-
-var velex_slow: BuffType
-
-func load_triggers(triggers_buff_type: BuffType):
-    triggers_buff_type.add_event_on_attack(on_attack, 1.0, 0.0)
-
-func tower_init():
-    velex_slow = BuffType.new("velex_slow", 0, 0, false, self)
-    var slow: Modifier = Modifier.new()
-    slow.add_modification(Modification.Type.MOD_MOVE_SPEED, 0, -0.001)
-    velex_slow.set_buff_icon("@@0@@")
-    velex_slow.set_buff_modifier(slow)
-    velex_slow.set_stacking_group("velex_slow1")
-
-func on_attack(event: Event):
-    var tower: Unit = self
-    var mob: Unit = event.get_target()
-    var size: int = mob.get_size()
-    var calc: bool
-
-    if size == Unit.MobSize.BOSS: 
-        calc = tower.calc_chance((0.15 + tower.get_level() * 0.0015) * 2 / 3)
-    else:
-        calc = tower.calc_chance(0.15 + tower.get_level() * 0.0015)
-
-    if calc == true:
-        atrophy.apply_custom_timed(tower, mob, int(0.15 * 1000), 5.0)
-```
+In youtd2, this "trick" is not necessary because buffs from higher tier towers have priority. Some tower scripts were translated with the trick and others without - both ways are ok.
 
 ## How to use a single script for all tiers of a tower family
 
@@ -369,40 +224,7 @@ You put the value that is different for each tier into a Dictionary and place it
 
 ## Missing functions
 
-These functions weren't ported and should be skipped during translation:
-
-* `ProjectileType.enableFreeRotation()`
-* `AddUnitAnimationProperties()`
-
-## Buff tooltips
-
-To define a buff tooltip, you need to call `set_buff_tooltip()` on the buff type, inside the tower script. For example:
-
-```javascript
-func tower_init():
-    example_buff_type= BuffType.new("example_buff_type", 0, 0, false, self)
-
-    var tooltip: String = ""
-    tooltip += "Buff name\n"
-    tooltip += "This an example description of the buff type."
-    example_buff_type.set_buff_tooltip(tooltip)
-```
-
-Note that the youtd website doesn't contain text for buff tooltips, so you'll have to make them up yourself.
-
-## Buff icons
-
-In original tower scripts, you will see calls like this:
-
-```javascript
-    call buff_type.setBuffIcon("@@0@@")
-```
-
-This means that buff icon will be "0", where 0 is the index of the icon in the wc3 object editor. To translate this to a godot tower script, you will need to find a fitting buff icon png file in the "Assets/Buffs" folder and replace the "@@0@@" with the path to that image, like this:
-
-```javascript
-    buff_type.set_buff_icon("res://Assets/Buffs/example_buff.png")
-```
+Some JASS functions weren't ported for various reasons. If you search for a JASS function and fail to find the ported version - then that function wasn't ported
 
 ## Saving object id's
 
