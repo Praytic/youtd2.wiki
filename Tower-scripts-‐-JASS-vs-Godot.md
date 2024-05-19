@@ -17,9 +17,9 @@ func do_attack_damage(target: Unit, damage_base: float, crit_ratio: float):
 # Things that are not shown in original scripts
 
 
-## Specials
+## Specials ability
 
-Towers can have special properties which are displayed in the "Specials" section on the youtd website. These properties are only described in text, there's no code for them in original scripts.
+Towers can have an ability called "Specials".
 
 Here's an example of how to add a special "+30% dmg to masses (+1%/lvl)":
 
@@ -70,13 +70,6 @@ Note that the following functions don't need to be added as handlers in `load_tr
 * `init`
 * `onTowerDetails`
 * `onCreate`
-
-
-## Tooltip
-
-Tooltip texts in original game were saved as plain text and all of the numbers were baked into the text.
-
-In youtd2, the tooltip system is more complex to improve maintainability. Tower scripts contain getters for ability structs which also contain tooltips. Tooltips are generated via code and numbers are plugged into the code.
 
 # Misc
 
