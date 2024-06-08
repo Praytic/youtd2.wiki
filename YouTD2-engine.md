@@ -182,58 +182,6 @@ func remove_modifier(modifier: Modifier):
 
 Note that the functions `add_modifier()` and `remove_modifier()` should only be used in special cases. Most of the time you just add a modifier to a buff. Then the modifier will be on the unit as long as the unit has the buff. You don't have to care about adding and removing the modifier. This is covered in the chapter on buffs.
 
-# Spells
-
-Spells have pre-built visual and damaging effects. For example, the Blizzard spell deals damage in a circular area over time, and shows a blizzard visual.
-
-Note that in original youtd, spells were intended to be the main way that towers deal spell damage, but it turned out to be a niche functionality. Only a minority of tower scripts use spells - 16 out of ~300 towers. The majority of tower abilities do not use SpellTypes at all. I would recommend to not use spells unless you really feel like you need to. Almost all effects can be implemented without them.
-
-Casting a spell requires two steps:
-1. Creating SpellType during initialization.
-2. Casting the spell.
-
-Okay, that was very abstract, now let me get a bit more into detail:
-
-## Creating SpellType
-This should be done during tower initialization, so use the `tower_init()` function, create SpellType inside it and save it in a variable:
-
-```javascript
-var blizzard_st: SpellType
-
-func tower_init():
-    ...
-    blizzard_st = SpellType.new(SpellType.Name.BLIZZARD, 9.00, self)
-    blizzard_st.set_damage_event(blizzard_st_on_damage)
-    blizzard_st.data.blizzard.damage = _stats.blizzard_damage
-    blizzard_st.data.blizzard.radius = _stats.blizzard_radius
-    blizzard_st.data.blizzard.wave_count = _stats.blizzard_wave_count
-```
-
-Signature for `SpellType.new()`:
-``` javascript
-func _init(spell_name: SpellType.Name, lifetime: float, parent: Node):
-```
-
-Note that each spell type has unique parameters which need to be assigned. For blizzard, it's the amount of damage, the radius of blizzard and the wave count.
-
-## Casting spells
-
-Okay, now we have initialized our SpellType and can cast it.
-
-Here's a list of different casting functions:
-
-```javascript
-func point_cast_from_unit_on_point(caster: Unit, origin_unit: Unit, target_pos: Vector2, damage_ratio: float, crit_ratio: float):
-
-func point_cast_from_caster_on_point(caster: Unit, target_pos: Vector2, damage_ratio: float, crit_ratio: float):
-
-func target_cast_from_caster(caster: Unit, target: Unit, damage_ratio: float, crit_ratio: float):
-
-func target_cast_from_point(caster: Unit, target: Unit, origin_pos_2d: Vector2, damage_ratio: float, crit_ratio: float):
-
-func point_cast_from_target_on_target(caster: Unit, target: Unit, damage_ratio: float, crit_ratio: float):
-```
-
 # Buff system
 The buff system allows you to create triggered buffs that modify the creep/tower values and can react to events like: the buffed unit dies, the buff expires and so on.
 
@@ -430,8 +378,160 @@ func tower_init():
     slow_bt.set_buff_tooltip("Icy Touch\nReduces movement speed.")
 ```
 
-# Advanced Buff issues
+# Projectiles
 
-This section will explain more complex buff topics.
+Projectiles are objects that can move in many ways (home in on a target, fly straight ahead, fly ballistically impacting or bouncing from the ground and some more). By default, they don't do anything but moving. However, just like with buffs, you can react to many events, thus giving them influence on the gameplay.
 
-## Level and Power Level
+## Major types of projectiles
+
+Before I tell you how to create projectiles, I want to talk about the two major types of projectiles the YouTD engine supports.
+
+The first type of projectiles are normally moving projectiles. These have a direction and a speed and just fly into that direction. They can be altered in many ways by giving them acceleration, homing, gravity and more.
+
+The second type are interpolated projectiles. Interpolated projectiles follow a fixed trajectory with a fixed interpolation curve. That means you cannot set things as freely as you can for moving projectiles.
+
+I will call the first one "normally moving projectile" or just "moving projectile" and the second one "interpolated projectile".
+
+## Creating a ProjectileType
+
+ProjectileType is a class which is created once to define a projectile and then can be used to create projectile instances.
+
+There are three functions for creating ProjectileType's:
+```javascript
+// Normal moving projectile
+static func create(model: String, lifetime: float, speed: float, parent: Node) -> ProjectileType:
+
+// Interpolated projectile
+static func create_interpolate(model: String, speed: float, parent: Node) -> ProjectileType:
+
+// Normal moving projectile, restricted to a range
+static func create_ranged(model: String, the_range: float, speed: float, parent: Node) -> ProjectileType:
+```
+
+Arguments:
+- model: The path to a scene which should be used as a visual for the projectile. For example: `res://src/projectiles/projectile_visuals/default_projectile.tscn`.
+- lifetime: The time in seconds until this projectile expires.
+- The initial speed of the projectile.
+
+Interpolated projectiles have no lifetime, they will automatically expire when they reach the destination point.
+
+## Launching a projectile
+After you have created a ProjectileType, you can launch projectiles from it. You do this by invoking one of the constructors of the struct Projectile. There are different constructors for normally moving and
+interpolated projectiles. Don't let the number of existing constructors scare you! There are many, but only differ in the start and target of that projectile. Projectiles can be launched from Units or points (x,y,z),
+they can target a point, a Unit or just face a specific angle. There are constructors for each combination of start types and targets.
+
+Note that this API is a bit loose, so you need to manually make sure to use projectile constructors which match with the type of the ProjectileType. If a ProjectileType is interpolated, then you must use one of the corresponding `create()` functions for interpolated projectiles. If you mix projectile types, you will get undefined behavior.
+
+This chapter will just tell the stuff that every constructor has. Everyone of them takes these values:
+- pt: The ProjectileType to which this projectile blongs
+- caster: The unit that casted the projectile
+- damage_ratio and crit_ratio: Read below for details
+
+### Damage ratio and Crit ratio
+
+Damage ratio and crit ratio modify the damage dealt by the projectile.
+
+Damage ratio will multiply the damage dealt by projectile. If it's equal to 1.5, then total damage will be 150% of given value.
+
+Crit ratio is a also a multiplier which is supposed to be obtained like this:
+```javascript
+var crit_ratio: float = tower.calc_spell_crit_no_bonus()
+```
+
+Note that these variables are only relevant if you use one of the DummyUnit damaging functions (DummyUnit is base class of Projectile).
+
+```javascript
+// Will be affected by damage ratio and crit ratio
+projectile.do_spell_damage(...)
+
+// Won't be affected by damage ratio and crit ratio
+caster.do_spell_damage(...)
+```
+
+If you deal damage via the tower, then you can ignore these parameters. Just set both damage ratio and crit ratio to `1.0`.
+
+### Example of launching projectiles
+Let's create a tower that shoots a projectile into the direction of the attacked creep every time it attacks.
+
+First, create ProjectileType:
+```javascript
+var my_pt: ProjectileType
+
+func tower_init():
+    my_pt = ProjectileType.create("res://src/projectiles/projectile_visuals/default_projectile.tscn", 4.0, 500, self)
+```
+
+The projectile uses default visual model, flies with 500 seconds for 4.0 seconds.
+
+Now, launch the projectile:
+
+```javascript
+static func create_from_point_to_unit(type: ProjectileType, caster: Unit, damage_ratio: float, crit_ratio: float, from_pos: Vector3, target_unit: Unit, targeted: bool, ignore_target_z: bool, expire_when_reached: bool) -> Projectile:
+
+func on_attack(event: Event):
+    var target: Unit = event.get_target()
+    Projectile.create_from_unit_to_unit(my_pt, tower, 1.0, 1.0, tower, target, true, false, false)
+    my_pt = ProjectileType.create("res://src/projectiles/projectile_visuals/default_projectile.tscn", 4.0, 500, self)
+```
+
+The projectile is casted by the tower, so we insert tower as caster. We give our projectile 100% damage ratio and crit ratio. However, if the projectile deals no damage, we can also put an arbitrary number here. The projectile should fly from our tower to the attacked creep.
+
+We set homing to "true" to make the projectile follow the target. The last two values are set to false.
+
+This example created a simple projectile. However, that projectile doesn't do anything yet. So read on to give your projectile more possibilities.
+
+## Basic things about projectiles
+
+This chapter will tell you which things can be done with EACH type of projectile. The following chapter will then narrate some details that can be done with only some specific types of projectiles.
+
+# Spells
+
+Spells have pre-built visual and damaging effects. For example, the Blizzard spell deals damage in a circular area over time, and shows a blizzard visual.
+
+Note that in original youtd, spells were intended to be the main way that towers deal spell damage, but it turned out to be a niche functionality. Only a minority of tower scripts use spells - 16 out of ~300 towers. The majority of tower abilities do not use SpellTypes at all. I would recommend to not use spells unless you really feel like you need to. Almost all effects can be implemented without them.
+
+Casting a spell requires two steps:
+1. Creating SpellType during initialization.
+2. Casting the spell.
+
+Okay, that was very abstract, now let me get a bit more into detail:
+
+## Creating SpellType
+This should be done during tower initialization, so use the `tower_init()` function, create SpellType inside it and save it in a variable:
+
+```javascript
+var blizzard_st: SpellType
+
+func tower_init():
+    ...
+    blizzard_st = SpellType.new(SpellType.Name.BLIZZARD, 9.00, self)
+    blizzard_st.set_damage_event(blizzard_st_on_damage)
+    blizzard_st.data.blizzard.damage = _stats.blizzard_damage
+    blizzard_st.data.blizzard.radius = _stats.blizzard_radius
+    blizzard_st.data.blizzard.wave_count = _stats.blizzard_wave_count
+```
+
+Signature for `SpellType.new()`:
+``` javascript
+func _init(spell_name: SpellType.Name, lifetime: float, parent: Node):
+```
+
+Note that each spell type has unique parameters which need to be assigned. For blizzard, it's the amount of damage, the radius of blizzard and the wave count.
+
+## Casting spells
+
+Okay, now we have initialized our SpellType and can cast it.
+
+Here's a list of different casting functions:
+
+```javascript
+func point_cast_from_unit_on_point(caster: Unit, origin_unit: Unit, target_pos: Vector2, damage_ratio: float, crit_ratio: float):
+
+func point_cast_from_caster_on_point(caster: Unit, target_pos: Vector2, damage_ratio: float, crit_ratio: float):
+
+func target_cast_from_caster(caster: Unit, target: Unit, damage_ratio: float, crit_ratio: float):
+
+func target_cast_from_point(caster: Unit, target: Unit, origin_pos_2d: Vector2, damage_ratio: float, crit_ratio: float):
+
+func point_cast_from_target_on_target(caster: Unit, target: Unit, damage_ratio: float, crit_ratio: float):
+```
