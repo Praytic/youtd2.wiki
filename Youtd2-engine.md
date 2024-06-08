@@ -184,4 +184,56 @@ Note that the functions `add_modifier()` and `remove_modifier()` should only be 
 
 # Spells
 
+Spells are special tower abilities which have pre-built visual and damaging effects.
+
+Note that in original youtd, spells were intended to be the main way that towers deal spell damage. In reality, it turned out that only a minority of the tower scripts use spells. Much more towers deal spell damage in a custom way, without using SpellType. So use spells only if you think you really need it, otherwise it's fine to implement tower abilities without using spells.
+
+Casting a spell requires two steps:
+1. Creating SpellType during initialization.
+2. Casting the spell.
+
+Okay, that was very abstract, now let me get a bit more into detail:
+
+## Creating SpellType
+This should be done during tower initialization, so use the `tower_init()` function, create SpellType inside it and save it in a variable:
+
+```javascript
+var blizzard_st: SpellType
+
+func tower_init():
+    ...
+    blizzard_st = SpellType.new("@@0@@", "blizzard", 9.00, self)
+    blizzard_st.set_damage_event(blizzard_st_on_damage)
+    blizzard_st.data.blizzard.damage = _stats.blizzard_damage
+    blizzard_st.data.blizzard.radius = _stats.blizzard_radius
+    blizzard_st.data.blizzard.wave_count = _stats.blizzard_wave_count
+```
+
+Signature for `SpellType.new()`:
+``` javascript
+func _init(_ability: String, order: String, lifetime: float, parent: Node):
+```
+
+`_ability` argument is unused. `order` is the name of the spell type, see `SpellType._get_spell_scene_path()` for a list of possible values.
+
+Note that each spell type has unique parameters which need to be assigned. For blizzard, it's the amount of damage, the radius of blizzard and the wave count.
+
+## Casting the spell
+
+Okay, now we have initialized our SpellType. But now we want to cast it.
+
+Here's a list of different casting functions:
+
+```javascript
+```
+
+Getting a system into these function is very simple. The name is assembled like this:
+`[CASTTYPE]CastFrom[FROMTYPE]On[TARGETLOC]`
+
+CASTTYPE is the type of the order the dummy gets -> immediate: An immediate cast like warstomp -> target: A unit targeted spell like thunderbolt -> point: A point / location targeted cast like rain of fire
+FROMTYPE represents from where the spell is cast: -> Caster: The spell is cast from the caster's position -> Unit: The spell is cast from another unit (which has to be specified) -> Target: The spell is casted
+from the target's position -> Point: The spell is casted from a point which has to be specified (x,y) TARGETLOC is only used by point cast spells and specifies which point to target: -> Caster: The spell is cast
+onto the caster's position -> Target: The spell is casted onto a target's position (you must specify the targ) -> Point: The spell is casted onto a point which has to be specified (x,y).
+
+So basically you have to answer two questions to choose the correct method:
 
