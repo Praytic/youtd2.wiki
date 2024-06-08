@@ -1,0 +1,134 @@
+# Introduction
+
+Youtd2 engine is based on the original Youtd engine and the WC3 engine. The goal is to replicate the original behavior as close as possible. Even the API and function names are kept the same, wherever possible. This way, the game can reuse original tower scripts with minimal modifications, minimizing bugs.
+
+# Summary of the engine
+
+The main class of the game is Unit, which is subclasses by Tower and Creep. Every Tower has a reference to Player class, which owns it. Every Player belongs to a Team.
+
+There is also Item class which is used for items which can be equipped by towers.
+
+Both Tower and Item classes represent the core common functionality. Functionality which is specific to a particular tower or item is implemented by plugin classes called TowerBehavior and ItemBehavior. These classes are plugged into Tower or Item class at runtime to create a complete instance of Tower or Item.
+
+For casting spells, the engine provides a SpellType class where you describe what ability should do. SpellType can then be used to create instances of spells called SpellDummy. Examples: chain lightning, forked lightning, blizzard.
+
+The Buff engine uses the BuffType class. BuffType stores the icon, buff effects, modifications, events. You can then call an apply() function of BuffType to create a Buff instance on a unit.
+
+Projectile class is used for projectiles which are moving sprites that can deal damage on impact and many other things.
+
+Below is an in-depth description of the engine parts.
+
+# Basic structures
+
+## Unit
+
+Where do you get units from?
+
+First, if you are writing code for a TowerBehavior class, then you will always have access to a `tower` variable. This is the tower which owns the TowerBehavior. For example, if you have a callback for KILL event and you want to grant mana to tower when it kills a creep, you would do this:
+
+```javascript
+func on_kill(event: Event):
+    tower.add_mana(5)
+```
+
+For targeted events, you can call `Event.get_target()`:
+
+```javascript
+func on_XXXX(event: Event):
+    var target: Unit = event.get_target()
+```
+
+It returns the target of this event. For example, for on_kill, on_attack, on_damage events, it gets you the killed/attacked/damaged unit.
+
+Note that not all events have targets. For example, the LEVELUP event doesn't have a target.
+
+You can also check if a unit is a Tower or a Creep. For some events, you can just cast the Unit to Creep or Tower because it is clear what it is. Example: on_attack event will always have a Creep target because towers don't attack each other.
+
+If it is unclear if the unit is a Tower or a Creep, you can use Godot's builtin `is` function:
+```javascript
+var unit: Unit = event.get_target()
+if unit is Creep:
+   print("This unit is a creep")
+if unit is Tower:
+   print("This unit is a tower")
+```
+
+After having learned how to acquire a unit and figure out it's type, let's learn what you can do with it. Unit class has a huge amount of functions you can use. Here are a few of them. For complete list check the source code.
+
+```javascript
+class Unit:
+# Returns the owning player of this unit
+func get_player() -> Player:
+
+# Calculates random spell crit ratio for this tower. Returns 1.0 if crit roll failed and some value above 1.0 if crit happened.
+func calc_spell_crit_no_bonus() -> float:
+
+# Calculates a chance for this unit.
+# Use this function whenever you want something to happen to this unit on a percent base.
+# Example: use tower.calc_chance(0.5) to get a 50% chance.
+# Will return true on 50% of calls
+# Note that input percentage will be modified by unit's "trigger chances" stat
+func calc_chance(chance: float) -> bool:
+
+# Returns a buff of BuffType if the unit has it.
+# If the unit has no buff, returns null.
+func get_buff_of_type(buff_type: BuffType) -> Buff:
+```
+
+## Player and Team classes
+
+You can get Players by using `Unit.get_player()`. You can get Teams by using `Player.get_team()`.
+
+Player and Team classes offer functions to display floating text, change gold/income and so on.
+
+Here are some functions for Player (again, complete list can be found in source code):
+
+```javascript
+class Player:
+
+# Creates a floating text which is only visible for this player.
+# Floating text appears above the given unit.
+func display_floating_text(text: String, unit: Unit, color: Color):
+
+# Returns the number of towers this player has
+func get_num_towers() -> int:
+
+# Modifies the interest rate of this player by a percentage.
+# 0.01 = 1%
+func modify_interest_rate(value: float):
+
+# Gives gold to this player. You can specify a unit for this, if you do so then
+# there will be a visual effect at the unit's position (if show_effect is true) and a
+# golden floating text that shows the value of gold gained (if show_text is true)
+# You can use a negative value to subtract gold (then the floating text will be red instead of gold)
+func give_gold(value: int, unit: Unit, show_effect: bool, show_text: bool):
+```
+
+And here are some methods for Team class:
+
+```javascript
+class Team:
+
+# Returns the current wave level of this team
+func get_level() -> int:
+
+# Returns the percentage of lives this has has.
+# 0.4 means 40% lives left.
+func get_lives_percent() -> float:
+```
+
+Now you have basic knowledge of what can be done in the engine, how to acquire Units, their owning Players and their Teams.
+
+# The Modification System
+
+Let's start with the easiest things you can do to alter a Tower / Creep. Modifying its values like speed, damage, armor and so on.
+
+The YouTD API allows you to alter many advanced things like critical strike chance, item drop chance.
+
+The most simple method to alter a Unit's stats is this one:
+
+```javascript
+class Unit:
+
+func modify_property(modification_id: int, value: float):
+```
