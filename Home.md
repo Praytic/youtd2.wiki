@@ -1,1 +1,1 @@
-Welcome to the youtd-godot wiki!
+Welcome to the youtd2 wiki!
