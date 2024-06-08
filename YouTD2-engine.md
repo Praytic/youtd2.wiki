@@ -202,7 +202,7 @@ var blizzard_st: SpellType
 
 func tower_init():
     ...
-    blizzard_st = SpellType.new("@@0@@", "blizzard", 9.00, self)
+    blizzard_st = SpellType.new(SpellType.Name.BLIZZARD, 9.00, self)
     blizzard_st.set_damage_event(blizzard_st_on_damage)
     blizzard_st.data.blizzard.damage = _stats.blizzard_damage
     blizzard_st.data.blizzard.radius = _stats.blizzard_radius
@@ -211,30 +211,227 @@ func tower_init():
 
 Signature for `SpellType.new()`:
 ``` javascript
-func _init(_ability: String, order: String, lifetime: float, parent: Node):
+func _init(spell_name: SpellType.Name, lifetime: float, parent: Node):
 ```
-
-`_ability` argument is unused. `order` is the name of the spell type, see `SpellType._get_spell_scene_path()` for a list of possible values.
 
 Note that each spell type has unique parameters which need to be assigned. For blizzard, it's the amount of damage, the radius of blizzard and the wave count.
 
-## Casting the spell
+## Casting spells
 
-Okay, now we have initialized our SpellType. But now we want to cast it.
+Okay, now we have initialized our SpellType and can cast it.
 
 Here's a list of different casting functions:
 
 ```javascript
-TODO
+func point_cast_from_unit_on_point(caster: Unit, origin_unit: Unit, target_pos: Vector2, damage_ratio: float, crit_ratio: float):
+
+func point_cast_from_caster_on_point(caster: Unit, target_pos: Vector2, damage_ratio: float, crit_ratio: float):
+
+func target_cast_from_caster(caster: Unit, target: Unit, damage_ratio: float, crit_ratio: float):
+
+func target_cast_from_point(caster: Unit, target: Unit, origin_pos_2d: Vector2, damage_ratio: float, crit_ratio: float):
+
+func point_cast_from_target_on_target(caster: Unit, target: Unit, damage_ratio: float, crit_ratio: float):
 ```
 
-Getting a system into these function is very simple. The name is assembled like this:
-`[CASTTYPE]CastFrom[FROMTYPE]On[TARGETLOC]`
+# Buff system
+The buff system allows you to create triggered buffs that modify the creep/tower values and can react to events like: the buffed unit dies, the buff expires and so on.
 
-CASTTYPE is the type of the order the dummy gets -> immediate: An immediate cast like warstomp -> target: A unit targeted spell like thunderbolt -> point: A point / location targeted cast like rain of fire
-FROMTYPE represents from where the spell is cast: -> Caster: The spell is cast from the caster's position -> Unit: The spell is cast from another unit (which has to be specified) -> Target: The spell is casted
-from the target's position -> Point: The spell is casted from a point which has to be specified (x,y) TARGETLOC is only used by point cast spells and specifies which point to target: -> Caster: The spell is cast
-onto the caster's position -> Target: The spell is casted onto a target's position (you must specify the targ) -> Point: The spell is casted onto a point which has to be specified (x,y).
+## Creating a BuffType
+Each buff belongs to a BuffType that represents its values. To create a new kind of buff, you create a BuffType in your init function, save it in a variable and then you can apply it to units.
 
-So basically you have to answer two questions to choose the correct method:
+The create method of BuffType looks like this:
 
+```javascript
+class BuffType:
+
+func _init(variable_name: String, time_base: float, time_level_add: float, friendly: bool, owner_node: Node):
+```
+
+The arguments have the following meaning:
+- variable_name: This value should be equal to the name of the variable for BuffType. It's used to create a unique name for BuffType.
+- time_base: The time in seconds a buff last on a unit, if its power level is 0. If this value is set to -1, then the buff is permanent.
+- time_level_add: The time in seconds that is added to the base time for each power level a buff has. So for example if this is 10, then a power level 3 buff will last 30 seconds longer than a level 0 buff. If
+the buff is permanent, you can just set this to zero (or any other value).
+- friendly: If this buff is a positive (true) or negative (false) buff.
+
+The "power level" of a buff is a measure for how strong it is. We will talk about that later.
+If you set time_base to -1.0 then the buff will last infinitely on its target. This can be used to create permanent buffs or buffs that are removed when some conditions are true, like when the unit attacks or
+something like that.
+
+After invoking this method, we have a BuffType with a specific duration. However the buff doesn't do anything yet.
+
+## Adding modifications to a buff
+The easiest way to let our buff do something is setting its modifier. A modifier set this way modifies the unit values of the buff as long as the unit has the buff on it. As soon as the buff is removed, the
+modifications will vanish from the unit.
+
+To set the modifier of a buff type use this function:
+```javascript
+func set_buff_modifier(modifier: Modifier):
+```
+
+This will set the buff type's modifier. Whenever a buff of this type is applied to a unit, all modifications stated in the modifier will be applied.
+
+Example how to create a buff type and add some modifications to it:
+
+```javascript
+func tower_init():
+    var my_bt: BuffType.new("my_bt", 10.0, 1.0, true, self)
+    var mod: Modifier = Modifier.new()
+    mod.add_modification(Modification.Type.MOD_DMG_TO_ORC, 0.20, 0.05)
+    mod.add_modification(Modification.Type.MOD_MANA, 100, 10)
+    my_bt.set_buff_modifier(mod)
+```
+
+This creates a buff type that lasts 10 seconds (+1s per power level) on a unit. It is a positive buff. It adds 20% damage against orc creeps on power level 0 and additional 5% for each power level. It also
+adds 100 to the tower's mana and +10 mana for each power level.
+
+Okay, now you have created a buff type. So lets use it!
+
+## Applying a buff
+
+You can apply a buff onto a unit by calling this function:
+```javascript
+func apply(caster: Unit, target: Unit, level: int) -> Buff:
+```
+
+It takes two Units, the unit that is the caster of the buff and the unit that is the target of the buff. As a third parameter it takes the power level the buff should have.
+
+Just call this function whenever you want to place a buff. The engine does the rest (i.e. checking if the unit already has the buff, doing the modifications, removing it when its time is up and so on).
+
+As already stated, the buff's power level is used for the following things:
+
+- It modifies the duration of the buff
+- It modifies the strength of its modifier
+- It is used for upgrading purposes. A power level 5 buff will upgrade a power level 3 buff, instead of replacing it.
+
+Lets take the buff type we have created in the example above. Lets make that our tower has a 10% chance on each attack, that the tower will buff itself with the buff. As buff power level, the tower will
+use its own level.
+
+```javascript
+func load_triggers(triggers: BuffType):
+    triggers.add_event_on_attack(on_attack)
+
+func on_attack(_event: Event):
+    if !tower.calc_chance(0.10):
+        return
+    
+    my_bt.apply(tower, tower, tower.get_level())
+```
+
+## Adding event reactions to BuffType
+When you create a buff type, I showed you how to add modifications to it. However, modifications alone are not too flexible. Event reactions are much more powerful. A buff (or the unit it is cast on) produces a large number of events, that we can catch by setting event reaction handlers.
+
+We can react to the following events:
+- On Create: This event is fired whenever the buff is created (i.e. applied to a unit that doesn't have it yet).
+- On Refresh: This event is fired whenever the buff is refreshed (i.e. applied to a unit that already has it with the same level).
+- On Upgrade: This event is fired whenever the buff is upgraded (i.e. applied to a unit that already has it with a lower level).
+- On Cleanup: This event is fired when the buff is somehow removed or the unit it is on dies. Do your garbage collection tasks here.
+- On Purge: This event is fired when the buff is forcibly removed by a purge like ability.
+- On Expire: This event is fired when the buff is removed due to having used up its duration.
+- Periodic: This event is fired periodically (you can specify the period).
+- On Spell Cast: This event is fired whenever the buffed unit casts a spell
+- On Spell Target: This event is fired whenever the buffed unit is targeted by a spell
+- On Death: This event is fired when the buffed unit dies
+- On Kill: This event is fired whenever the buffed unit kills a unit
+- On Attack: This event is fired whenever the buffed unit attacks
+- On Attacked: This event is fired whenever the buffed unit is attacked
+- On Damage: This event is fired whenever the buffed unit deals attack damage to a creep (spell damage and attack damage from abilities doesn't count)
+- On Damaged: This event is fired whenever the buffed unit is damaged (all damage sources, attacks and spells)
+- On Unit Comes In Range: This event is fired whenever a unit (which can be filtered like in the tower event) comes in a specific range to the buffed unit.
+
+So as you can see, you can react to almost everything. This gives you limitless possibilities.
+
+Note that not all events make sense for all kinds of units. For example, a tower will never be damaged or attacked!
+
+Now I will tell you how this works in code. To add an event reaction handler, first write the reaction handler function. It should a signature like this:
+
+```javascript
+func on_EVENT(event: Event):
+```
+
+After you have written such a function you can call the appropriate `add_event()` function of the BuffType to set this function as an event callback. You can find a list of all `add_event()` functions in buff_type.gd.
+
+In the event callback itself, you can use many methods of the buff. For example `get_buffed_unit()` will get the unit container, on which the buff is cast.
+
+An example will make this more clear and will show how mighty this concept is. Let's create a buff, that whenever the buffed tower attacks, there is a 10% chance that the tower will deal 100 bonus spell
+damage to the attacked creep.
+
+First the reaction function:
+```javascript
+func on_attack(event: Event):
+    if tower.calc_chance(0.10):
+        return
+
+    var buff: Buff = event.get_buff()
+    var buffed_unit: Unit = buff.get_buffed_unit()
+    var target: Unit = event.get_target()
+    buffed_unit.do_spell_damage(target,, 100, buffed_unit.calc_spell_crit_no_bonus())
+```
+
+Again we use Event.getTarget() to refer to the attacked unit.
+
+This is the function. Now just tell the bufftype to call this function in 10% of all attacks.
+
+We do this in the init function after creating our buff type:
+
+```javascript
+func tower_init():
+    my_bt = BuffType.new("my_bt", 10.0, 1.0, true, self)
+    my_bt.add_event_on_attack(on_attack)
+```
+
+The whole code would be:
+
+```javascript
+class MyTower extends TowerBehavior
+
+var my_bt: BuffType
+
+func tower_init():
+    my_bt = BuffType.new("my_bt", 10.0, 1.0, true, self)
+    my_bt.add_event_on_attack(on_attack)
+
+func on_attack(event: Event):
+    if tower.calc_chance(0.10):
+        return
+
+    var buff: Buff = event.get_buff()
+    var buffed_unit: Unit = buff.get_buffed_unit()
+    var target: Unit = event.get_target()
+    buffed_unit.do_spell_damage(target,, 100, buffed_unit.calc_spell_crit_no_bonus())
+```
+
+As you saw in this example we used `get_buffed_unit()` on the buff to get the unit it buffs, there are some more useful functions for buffs. For a full list, check source code.
+
+```javascript
+class Buff:
+
+// Gets the power of this buff (for normal buffs, this is equal to the level)
+func get_power() -> int:
+
+// GEts the Unit that casted this buff
+func get_caster() -> Unit:
+
+// Returns how many seconds until this buff expires
+func get_remaining_duration() -> float:
+
+// Removes this buff from the unit
+func remove_buff():
+```
+
+## Buff icons and descriptions
+Each buff needs an icon, name and description. They should be defined in init function:
+
+```javascript
+func tower_init():
+    slow_bt = BuffType.new("slow_bt", 0.10, 0.0, false, self)
+    slow_bt.set_buff_icon("res://resources/icons/generic_icons/foot_trip.tres")
+    slow_bt.set_buff_tooltip("Icy Touch\nReduces movement speed.")
+```
+
+# Advanced Buff issues
+
+This section will explain more complex buff topics.
+
+## Level and Power Level
