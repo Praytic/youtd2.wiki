@@ -186,7 +186,7 @@ Note that the functions `add_modifier()` and `remove_modifier()` should only be 
 
 Spells are special tower abilities which have pre-built visual and damaging effects.
 
-Note that in original youtd, spells were intended to be the main way that towers deal spell damage. In reality, it turned out that only a minority of the tower scripts use spells. Much more towers deal spell damage in a custom way, without using SpellType. So use spells only if you think you really need it, otherwise it's fine to implement tower abilities without using spells.
+Note that in original youtd, spells were intended to be the main way that towers deal spell damage. In reality, it turned out that only a minority of the tower scripts use spells (16 out of ~300 towers). The majority of tower abilities do not use SpellTypes at all. I would recommend to not use spells unless you really feel like you need to. Almost all effects can be implemented without them.
 
 Casting a spell requires two steps:
 1. Creating SpellType during initialization.
@@ -225,6 +225,7 @@ Okay, now we have initialized our SpellType. But now we want to cast it.
 Here's a list of different casting functions:
 
 ```javascript
+TODO
 ```
 
 Getting a system into these function is very simple. The name is assembled like this:
